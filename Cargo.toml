@@ -1,0 +1,63 @@
+[package]
+name = "rustbrauto"
+version = "0.1.0-alpha.1"
+edition = "2024"
+rust-version = "1.92"
+description = "Native Rust browser automation workspace for Windows"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/0xSkyler/rustbrauto"
+
+[dependencies]
+csv = "1.4"
+anyhow = "1"
+eframe = { version = "0.33.3", default-features = false, features = ["glow", "default_fonts", "accesskit"] }
+raw-window-handle = "0.6"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+wry = { version = "0.58.2", features = ["devtools"] }
+
+base64 = "0.22"
+getrandom = "0.4"
+regex = "1.13.2"
+rfd = "0.17"
+rhai = { version = "1.27.0", features = ["no_module", "serde"] }
+sysinfo = { version = "0.37", default-features = false, features = ["system"] }
+thiserror = "2"
+tiny_http = "0.12"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+url = { version = "2", features = ["serde"] }
+webbrowser = "1"
+webview2-com = "0.39.1"
+windows = { version = "0.62.2", features = ["Win32_Storage_FileSystem", "Win32_Foundation", "Win32_System_Com", "Win32_System_Memory", "Win32_Security_Cryptography", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging"] }
+zeroize = { version = "1.9", features = ["derive"] }
+argon2 = { version = "0.6.0", default-features = false, features = ["alloc", "zeroize"] }
+chacha20poly1305 = { version = "0.11.0", default-features = false, features = ["alloc", "zeroize"] }
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+imap = "2.4.1"
+mail-parser = "1.0.3"
+native-tls = "0.2"
+oauth2 = { version = "5", features = ["reqwest-blocking", "timing-resistant-secret-traits"] }
+rand = { version = "0.10.4", default-features = false, features = ["sys_rng"] }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+rusqlite = { version = "0.43.0", features = ["bundled", "backup"] }
+secrecy = "0.10.3"
+scraper = "0.24"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "debuginfo"
+
+[profile.dev]
+debug = 0
+incremental = false
+
+
+
+
+
+
+
+[patch.crates-io]
+imap = { path = "vendor/imap-2.4.1" }

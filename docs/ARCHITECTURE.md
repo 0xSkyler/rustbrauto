@@ -30,3 +30,28 @@ Official references checked: https://docs.rs/eframe/0.33.3/eframe/ ; https://doc
 Default-deny automated origins and file paths. Strict URL parsing rejects credentials and unsafe schemes. Validate the current browser origin at the operation boundary. Files require explicit native grants. Financial, destructive, public-post and uncertain submissions require confirmation. Page content cannot grant permissions. Desktop OAuth client IDs are user/provider configuration; do not embed a public-client secret.
 
 All application logic is Rust. Only DOM adapters and controlled test HTML run browser-side JavaScript. No telemetry. No production/stability/signing claims without actual evidence. Unsupported features remain tracked and block a full production release.
+
+## 2026-12-02 scope extension (preserves existing implementation)
+
+- Configurable 1–100 independently persisted browser sessions; independent cookies/cache/local storage, live preview/controls, sequential and concurrent execution subject to native resource budgets.
+- Generic configurable registration discovery for inputs, selects, checkboxes, buttons, multistep navigation and validation; challenges pause for manual intervention.
+- Multiple Gmail, Outlook, Yahoo and compatible OAuth/IMAP accounts; verification bound to exact session and registration request.
+- Account website/category/status organization, secure identities/passwords/session references, authorized login/session restoration.
+- New visual actions for waiting for mail, retrieving protected verification material and approved confirmation links. Existing post-registration actions remain reusable, nested and conditional.
+- Configurable workflow node/execution budgets rather than an accidental small product ceiling. Physical memory and bounded execution still apply; no claim of literally infinite steps.
+- Central browser/account/email/vault/workflow/recorder/scheduler/data dashboard, live statistics and resource monitoring.
+- CSV and JSON data import/export with bounded parsing and spreadsheet-formula protection. Secrets excluded from ordinary exports.
+- Long-running/crash/network recovery with verified checkpoints, concurrency limits, duplicate prevention and explicit uncertain-outcome review.
+- Extend controlled end-to-end tests to cover isolated browser sessions, concurrency, account storage and post-registration stages. Windows release remains gated on actual checks and verified artifacts.
+
+## Validated implementation details (2026-12-02)
+
+The native coexistence gate passed on Windows 10 with WebView2 158.0.4370.45. Browser callbacks and view ownership remain on the native UI thread. eframe's renderer uses hardware OpenGL; hosted-runner/native rendering support must be observed rather than assumed.
+
+Each session owns a dedicated WebContext/profile and Runner. Selected browser tabs use the resizable live panel; running background sessions keep bounded 1024×768 off-screen viewports so Chromium can lay out targets, deliver input and capture screenshots. Idle sessions are hidden/unloaded under explicit budgets. This retains browser security settings. The two-session native registration test verified this behavior after finding zero-sized background viewports and hidden-surface capture failures.
+
+Workflow mail actions use session/run/request scopes and transient one-use verification leases. The native worker routes results only to the matching attempt and persists refreshed OAuth tokens through the corresponding encrypted vault record. Internal mailbox/data vault origins are separate from ordinary autofill entries. Confirmation paths are excluded from saved history/bookmarks/session snapshots.
+
+Rhai runs in another instance of the Rust executable over bounded anonymous-pipe IPC. Windows Jobs constrain memory and active process count; the host enforces a deadline including input delivery. Rhai exposes only public variables, transformations and typed action emission. The Job is not an AppContainer and must not be described as an OS network sandbox.
+
+Safe browser tab snapshots persist names/URLs/active tab by session and profile. Shutdown signals workers, preserves interrupted-run checkpoints and locks the vault. Loopback test requests have explicit size/deadline/origin limits and can be interrupted on shutdown. These controls do not change visited websites' authentication or security challenges.

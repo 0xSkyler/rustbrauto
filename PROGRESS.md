@@ -1,34 +1,56 @@
 # RustBrAuto progress
 
-Updated: 2026-12-01 (Asia/Dhaka). Repository started empty.
+Updated: 2026-12-02 (Asia/Dhaka). Continued the original native Rust implementation; no restart.
 
-**Not complete. No verified release published.** Full completion requires all requested features, quality/security checks, real Windows startup, end-to-end tests and verified uploaded release assets.
+**The full production specification is not complete.** A functional development release is being built and verified. Missing features and unverified environments are recorded in docs/LIMITATIONS.md. Do not relabel the alpha as production-ready.
 
-| Phase | Status | Evidence |
+| Phase | Current result | Evidence / remaining gate |
 | --- | --- | --- |
-| 1 Architecture and compatibility | In progress | docs/ARCHITECTURE.md; native coexistence test pending |
-| 2 Native desktop foundation | Pending | |
-| 3 Embedded browser | Pending | |
-| 4 Automation engine | Pending | |
-| 5 Visual builder | Pending | |
-| 6 Recorder | Pending | |
-| 7 Scripting | Pending | |
-| 8 Email integration | Pending | |
-| 9 Vault | Pending | |
-| 10 Accounts and verification | Pending | |
-| 11 Optional AI | Pending | |
-| 12 Scheduler | Pending | |
-| 13 UI refinement | Pending | |
-| 14 Security audit | Pending | |
-| 15 Tests | Pending | |
-| 16 Windows release build | Pending | |
-| 17 Packaging/release | Pending | |
-| 18 Final verification | Pending | |
+| 1 Architecture and compatibility | Native coexistence verified | eframe + child WebView2, DOM callback, resize/close; ARCHITECTURE.md |
+| 2 Native desktop foundation | Implemented and exercised | 15 native sections, accessible UI controls, responsive workers, light/dark |
+| 3 Embedded browser | Implemented, bounded | Tabs/profiles/navigation/files/inspection/screenshots; broader crash/iframe/consumer-OS coverage remains |
+| 4 Automation engine | Implemented and tested | Typed steps, branches/repeats/calls, permissions, journal, uncertain-outcome recovery; configurable larger budgets open |
+| 5 Visual builder | Implemented structured editor | Native canvas, drag/configure/connect, nested groups, history, undo/redo, debugging; arbitrary graph parity open |
+| 6 Recorder | Working supported subset | Navigation/click/form changes → editable protected nodes; other event types open |
+| 7 Scripting | Working restricted planner | Separate Rust process, Windows Job memory/process limits, deadline, typed output; editor language tooling open |
+| 8 Email | Real implementations plus mock protocol tests | OAuth Gmail/Outlook, TLS IMAP/Yahoo configuration, multiple encrypted connections; live-provider certification open |
+| 9 Vault | Implemented, real Windows protection tested | DPAPI, XChaCha20-Poly1305, optional Argon2 master, lock, generation, encrypted backup/tamper/restore tests |
+| 10 Accounts and verification | Integrated and exercised | Secure references, category/status/session links; scoped matching, one-use protected code/link; native concurrent registration |
+| 11 Optional AI | Local provider/planning implemented | Validated proposals, native review; live installed model and autonomous replanning open |
+| 12 Scheduling | Implemented while app is open | Pinned revision queue, priority, intervals, deduplication, interrupted review; Windows service/unattended writes open |
+| 13 UI refinement | Native interaction review passed for key flows | Theme, accessibility controls, add/undo/redo/save, browser/recorder; wider UI/assistive-tech audit open |
+| 14 Security audit | Internal review recorded | Zero known vulnerability findings; seven maintenance warnings, 350-package license/text inventory; no external certification |
+| 15 Automated testing | 73 tests passed at this checkpoint | Full fmt + strict all-target Clippy + tests; controlled native tests, final refreshed release checks pending |
+| 16 Windows compilation | Genuine optimized x64 EXE compiled | Static CRT; final source rebuild/startup pending |
+| 17 Packaging and GitHub release | In progress | NSIS/portable/scripts/checksums/CI implemented; assets not yet published/verified |
+| 18 Final verification | Open | Final artifact checks, GitHub CI/downloads, measured soak report and remaining limitations |
 
-## Environment
+## Accepted continuation requirements
 
-Windows x64; WebView2 158.0.4370.45 present. Rust 1.100.1 installed in isolated workspace toolchain; Microsoft Build Tools provisioning started. Build caches are routed via work/buildenv junction to E:\CodexBuild\RustBrAuto-20261201 because C: has only 10.8 GB free. Repository access and push permission confirmed.
+| New requirement | Implementation / tracked gap |
+| --- | --- |
+| 1–100 isolated sessions, sequential/concurrent work, previews/controls | Per-session WebContext/Runner, profile paths, lazy residency, concurrency/memory budgets and selectable live preview; four-session native testing, no 100-live-browser claim |
+| Cookies/cache/storage/profile restoration | Independent persistent directories, saved safe tabs/session links, idle unloading and restored profiles; temporary verification values never restored |
+| Resource/crash recovery | Child-process resource monitoring, budget pause, crash events, conservative checkpoints/manual outcome review; broader automatic browser-process recovery remains open |
+| Website-independent registration and post-registration | Configurable form actions, variables, selectors/fallbacks, dynamic waits/redirects/assertions, branches/calls; registration is not hardcoded in the core |
+| Gmail/Outlook/Yahoo/other authorized mailboxes | Official public-client OAuth and compatible TLS IMAP; multiple saved encrypted connections, token renewal, scoped verification actions; live sign-ins unverified |
+| Secure accounts/passwords/category/status/session references | Vault-backed identities and credentials, account metadata/filter/history/session links; origin-bound generic login workflow configuration |
+| Expanded no-code action library | Browser actions, wait/begin/retrieve/confirm mail steps, script, conditions/loops/sub-workflows/manual/error/scheduler support; all visible actions have real implementations |
+| Unlimited/reusable/nested/conditional workflows | Reusable pinned calls, groups/branches/repeats implemented; fixed safety budgets remain, so unlimited/configurable budgets are open |
+| Reliable recorder targets/fallbacks | No raw values, editable CSS/label/text recording; CSS/XPath/text/role/label and ordered fallback targeting; full event recording remains open |
+| Central dashboard/data/statistics/controls | 15 sections, execution monitor/history/logs, all-session emergency stop, CPU/RAM, CSV/JSON encrypted datasets and public-row variables |
+| Long-running/scheduled/recovery/duplicate prevention | In-app scheduling and queue, bounded concurrency/retries/timeouts, write-ahead journal and review; longer sustained production workload tests open |
+| CSV/JSON import/export | Bounded parsing, encrypted dataset persistence, secret-column filtering, CSV formula protection and selected-row variables |
+| Complete test/release delivery | Controlled site/mailbox, native isolated/concurrent workflows, Windows build and packaging pipeline; final verified release still pending |
 
-## Verification log
+## Recorded checkpoint
 
-No application checks executed yet.
+- 73 workspace tests passed; strict workspace/all-target Clippy passed. No warnings are suppressed.
+- Real native two-session run: 40 steps, two submissions, scoped email code retrieval, vault credentials, confirmation/login/profile/screenshot/persistence; 5,009 ms on the recorded Ryzen 5 5500U host.
+- Native profile isolation/persistence and eframe/WebView2 compatibility passed.
+- Native UI recording and workflow editing were exercised through accessible controls.
+- Windows release compilation succeeded; a release-only developer-tools feature gate was found and fixed.
+- A four-session, fifteen-minute development stability/navigation run is underway. It is not continuous-operation certification.
+- License declarations/texts collected for 350 Windows packages. Microsoft WebView2 bootstrapper Authenticode signature verified as Valid / Microsoft Corporation.
+
+See docs/CHECKPOINT.md for the exact continuation point, docs/VERIFICATION.md for measured evidence and docs/SECURITY.md for security findings. Original requirements remain the product contract; partial coverage is explicitly identified rather than represented as complete.

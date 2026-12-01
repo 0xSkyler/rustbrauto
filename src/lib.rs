@@ -1,0 +1,22 @@
+//! RustBrAuto native browser automation services.
+pub mod accounts;
+pub mod ai;
+pub mod browser;
+pub mod data;
+pub mod database;
+pub mod email;
+pub mod engine;
+pub mod files;
+pub mod fixture;
+pub mod mailflow;
+pub mod policy;
+pub mod recorder;
+pub mod runner;
+pub mod scheduler;
+pub mod script_worker;
+pub mod scripting;
+pub mod sessions;
+pub mod ui;
+pub mod vault;
+pub mod verification;
+pub mod workflow;
