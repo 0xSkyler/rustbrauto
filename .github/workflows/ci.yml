@@ -120,7 +120,7 @@ jobs:
           RELEASE_TAG: ${{ github.ref_name }}
         shell: bash
         run: |
-          test "$RELEASE_TAG" = "v0.1.0-alpha.1"
+          test "$RELEASE_TAG" = "v0.1.0-alpha.2"
           cd package/dist
           sha256sum --check SHA256SUMS.txt
           gh release create "$RELEASE_TAG" --verify-tag --prerelease --title "RustBrAuto $RELEASE_TAG — Windows development release" --notes-file ../docs/RELEASE-NOTES.md RustBrAuto.exe RustBrAuto-Windows-x64-Portable.zip RustBrAuto-Windows-x64-Setup.exe SHA256SUMS.txt package-test.json

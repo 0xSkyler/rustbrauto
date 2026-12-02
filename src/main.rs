@@ -191,8 +191,8 @@ fn run() -> Result<()> {
     };
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_inner_size([1440., 930.])
-            .with_min_inner_size([1050., 700.]),
+            .with_inner_size([1180., 700.])
+            .with_min_inner_size([900., 560.]),
         vsync: true,
         ..rustbrauto::ui::native_options()
     };

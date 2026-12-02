@@ -1,29 +1,44 @@
 # User guide
 
-## Start a workflow
+## Your first workflow
 
-1. Open RustBrAuto, then Browser Manager. Set the configured sessions, resident browser limit, workflow concurrency and memory budget. Start small and watch actual resource use. Paused or approval-waiting runs still occupy concurrency slots.
-2. Open a session's live preview. Its WebView2 profile contains only that session's cookies, storage and cache. You can navigate manually, create tabs, review popups and use the browser controls.
-3. Open Workflow Builder. Add or drag actions from the library, drag nodes to arrange them and connect output/input ports to change execution order. Structured branches, repeats and collapsible groups contain child steps in their configuration panels. This is an ordered structured editor, not an arbitrary graph interpreter.
-4. Configure each node's target, values, timeout and error behavior. Prefer a unique semantic label or role/name. Ordered fallback strategies try the next selector only when there are no matches; ambiguity requires repair. Use the picker to select a target in the live browser.
-5. Configure Origins and file permissions, validate and save a revision. Imported origin/file/mailbox requests are proposals. They do not grant access until reviewed in the native run dialog.
-6. Run and approve the exact origins, any protected input access and the selected files. Inspect the live page before approving each uncertain interaction. Pause for manual work, then resume. Breakpoints and Step support debugging.
+1. Open **Browser** and navigate to the website you are authorized to automate. To practice locally, choose **Home → Try a safe example → Open practice website**.
+2. Choose **Start recording**, use the website normally, then **Stop recording**. Choose **Continue recording** to add more actions without losing existing steps.
+3. Choose **Edit recorded steps**. This opens a new workflow draft. Select each numbered step and supply its input values or protected credential references. Raw typed values are never recorded.
+4. Give it a name and choose **Save workflow**. Your saved workflows appear on Home and under **Open saved**.
+5. Choose **Review and run**. Review the exact websites, protected inputs, mailboxes and files requested. Watch it run in Browser; approve consequential interactions only after inspecting the live page. Use Pause/Resume for manual work.
 
-Missing/ambiguous targets and recognized security challenges pause before dispatch. Select the intended node and use the live picker while paused to repair only its target. Unknown outcomes, such as a crash during submission, require a separate outcome decision; they are never automatically repeated. Do not mark an interrupted action completed unless you verified the website result.
+## Build steps without recording
+
+Open **Workflows** and choose **New workflow** to start another task. If your current draft has unsaved changes, save it or explicitly choose to continue without saving; Undo retains the previous draft while the app stays open. The default **Steps** view runs a numbered list from top to bottom. Choose **Add step**, or **Add the first website step**. Select a step to set its website address, target or text; **Up/Down** changes the order. **Choose element in browser** selects a target visually. Prefer a unique semantic label or role/name; ambiguous matches require repair.
+
+When a website or file needs permission, its step offers an explicit **Add website to permission review** or **Add file permission request** button. These create requests only; the native run review and file dialogs still grant access. Imported requests never grant access by themselves. **Website and file permissions** lets advanced users edit the proposals directly.
+
+Choose **Canvas** for drag-and-drop nodes, visual connections and the full action library. Switching between Steps and Canvas preserves the workflow and selection. Branches, loops and groups keep their child steps in the configuration panel. This remains an ordered structured editor, not an arbitrary graph interpreter.
+
+**More workflow tools** contains templates, import/export, validation, undo/redo and layout controls. **Timing, retries and debugging** contains step timeouts, bounded retries and breakpoints. Earlier workflow revisions are under **Saved versions**. Browser's **Run details and debugging** contains the live log and single-step execution.
+
+Missing/ambiguous targets and recognized security challenges pause before dispatch. Select the intended step and use the live picker while paused to repair only its target. Unknown outcomes, such as a crash during submission, require a separate outcome decision; they are never automatically repeated. Mark an interrupted action completed only after verifying the website result.
+
+## Find the other tools
+
+Home, Browser, Workflows, Record and Results are the main navigation. Expand **Accounts & email** for Accounts, Email and Passwords. Expand **More tools** for Browser sessions, Scripts, AI assistant, Schedules, Data and Logs. **Settings** stays outside these groups; use it to change the appearance. Browser's extra controls are under **Page tools**. **Resources** shows app/browser memory, CPU and process count.
+
+For multiple browsers, open **More tools → Browser sessions**. Configure sessions, resident browser limit, concurrency and memory budget. Start small and watch resource use. Paused or approval-waiting runs still occupy concurrency slots. Every session's WebView2 profile has separate cookies, storage and cache.
 
 ## Controlled registration lab
 
-Dashboard → Open test environment opens the loopback Rust test site. Workflow Builder → Templates contains an authorized registration and post-registration lab. It creates `test@fixture.test` inside this disposable local site. Supply a protected test password when prompted. At its verification step, the live monitor offers **Use the matching local lab email**; the hidden test code is consumed for that step. Continue through confirmation, login, profile update and screenshot. This button is available only on the app-owned fixture origin.
+Home → Try a safe example → Open practice website opens the loopback Rust test site. Workflows → More workflow tools → Templates contains an authorized registration and post-registration lab. It creates `test@fixture.test` inside this disposable local site. Supply a protected test password when prompted. At its verification step, the live monitor offers **Use the matching local lab email**; the hidden test code is consumed for that step. Continue through confirmation, login, profile update and screenshot. This button is available only on the app-owned fixture origin.
 
 The CLI smoke test additionally exercises encrypted vault references, strict mailbox matching and independent concurrent browser sessions. The loopback server keeps disposable test registrations in memory and starts on a new port each launch. Saved lab tabs return to the fresh lab after restart.
 
 ## Recorder
 
-In the live browser, select Record, perform ordinary authorized interactions, pause/resume capture as needed and stop. Edit recorded actions to append them to the draft. Navigation, trusted clicks and form changes are captured. Raw field values, passwords, tokens and codes are not recorded; form changes use protected manual input references. Set explicit waits/assertions and repair ambiguous targets before replay. Hover, scroll and double-click actions can be added manually; this release does not record every action type.
+In the live browser, select Start recording, perform authorized interactions, pause/resume capture as needed and stop. Edit recorded steps creates a new workflow draft. Continue recording preserves captured steps; starting a new recording requires confirming replacement. Navigation, trusted clicks and form changes are captured. Raw field values, passwords, tokens and codes are not recorded; form changes use protected manual input references. Set explicit waits/assertions and repair ambiguous targets before replay. Hover, scroll and double-click actions can be added manually; this release does not record every action type.
 
 ## Credentials and accounts
 
-Unlock Password Vault with Windows protection. Set an optional master password for additional protection; after setting one, Windows protection alone cannot unlock the vault. Generate a password with the requested constraints or enter authorized credentials and save them against the exact website origin. The reference button copies only an opaque credential ID.
+Unlock Passwords with Windows protection. Set an optional master password for additional protection; after setting one, Windows protection alone cannot unlock the vault. Generate a password with the requested constraints or enter authorized credentials and save them against the exact website origin. The reference button copies only an opaque credential ID.
 
 A protected workflow Fill source can use `credential-id` for the password, `credential-id:username` or `credential-id:email`. Only grant protected input on the exact intended website. Passwords and verification material cannot be ordinary variables, exports or AI prompt data. Lock manually when finished; idle locking also clears mailbox/UI secret state.
 
@@ -43,12 +58,12 @@ Messages must match the mailbox, sender, recipient, request time and approved de
 
 ## Commands, AI, scheduling and data
 
-Custom Commands plans restricted Rhai scripts. `emit` accepts a serialized Step; `variables` holds public inputs, `parse_json`, map `.to_json()` and `regex_matches` support transformations. The native editor highlights syntax. Use Ctrl+Space or Autocomplete to complete built-in functions and local declarations at the caret. Validation errors report a safe line/column and corrective guidance without copying script contents into logs. Validate a plan, append it to a workflow and use ordinary permissions/step debugging. Scripts have no shell/file/network/credential bindings and cannot import modules. A dedicated script variable debugger is not yet provided.
+Scripts plans restricted Rhai scripts. `emit` accepts a serialized Step; `variables` holds public inputs, `parse_json`, map `.to_json()` and `regex_matches` support transformations. The native editor highlights syntax. Use Ctrl+Space or Autocomplete to complete built-in functions and local declarations at the caret. Validation errors report a safe line/column and corrective guidance without copying script contents into logs. Validate a plan, append it to a workflow and use ordinary permissions/step debugging. Scripts have no shell/file/network/credential bindings and cannot import modules. A dedicated script variable debugger is not yet provided.
 
-AI Automation connects to an explicitly enabled local Ollama endpoint/model. Enter your own task, review the proposed structured workflow and its permissions, then execute through the deterministic engine. Install/configure Ollama separately. No webpage/email content or vault secrets are sent to the model. This release does not provide autonomous AI replanning from live page observations.
+AI assistant connects to an explicitly enabled local Ollama endpoint/model. Enter your own task, review the proposed structured workflow and its permissions, then execute through the deterministic engine. Install/configure Ollama separately. No webpage/email content or vault secrets are sent to the model. This release does not provide autonomous AI replanning from live page observations.
 
 Scheduler pins a saved revision and queues due one-time or recurring occurrences while RustBrAuto is open. Approve the queued task in the native UI. Interrupted occurrences require review, and missed intervals coalesce rather than creating a burst of duplicate tasks. Windows background-service execution is not included.
 
-Data Manager imports bounded CSV/JSON datasets into encrypted vault-backed storage. Select a row to supply public workflow variables. Sensitive column names are excluded from ordinary row export; CSV values that could become spreadsheet formulas are neutralized. Do not put credentials into ordinary workflow literals or variable fields.
+Data imports bounded CSV/JSON datasets into encrypted vault-backed storage. Select a row to supply public workflow variables. Sensitive column names are excluded from ordinary row export; CSV values that could become spreadsheet formulas are neutralized. Do not put credentials into ordinary workflow literals or variable fields.
 
-Execution History, Logs and the live monitor show sanitized step status and aggregate resource use. Emergency stop cancels every resident session and requests worker cancellation. A dispatched write can already have reached a website; verify its outcome before starting another run.
+Results, Logs and the live monitor show sanitized step status and aggregate resource use. Stop all cancels every resident session and requests worker cancellation. A dispatched write can already have reached a website; verify its outcome before starting another run.

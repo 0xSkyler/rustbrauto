@@ -3,16 +3,16 @@ Unicode true
 !include "LogicLib.nsh"
 !include "x64.nsh"
 !include "WinVer.nsh"
-Name "RustBrAuto 0.1.0-alpha.1"
+Name "RustBrAuto 0.1.0-alpha.2"
 OutFile "${OUTPUT}"
 InstallDir "$LOCALAPPDATA\Programs\RustBrAuto"
 InstallDirRegKey HKCU "Software\RustBrAuto" "InstallLocation"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
-VIProductVersion "0.1.0.1"
+VIProductVersion "0.1.0.2"
 VIAddVersionKey "ProductName" "RustBrAuto"
 VIAddVersionKey "FileDescription" "RustBrAuto per-user installer (unsigned development release)"
-VIAddVersionKey "FileVersion" "0.1.0-alpha.1"
+VIAddVersionKey "FileVersion" "0.1.0-alpha.2"
 VIAddVersionKey "LegalCopyright" "RustBrAuto contributors"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
@@ -70,8 +70,8 @@ Section "RustBrAuto"
   CreateShortcut "$SMPROGRAMS\RustBrAuto\RustBrAuto.lnk" "$INSTDIR\RustBrAuto.exe"
   CreateShortcut "$SMPROGRAMS\RustBrAuto\Uninstall.lnk" "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "Software\RustBrAuto" "InstallLocation" "$INSTDIR"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RustBrAuto" "DisplayName" "RustBrAuto 0.1.0-alpha.1 (unsigned)"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RustBrAuto" "DisplayVersion" "0.1.0-alpha.1"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RustBrAuto" "DisplayName" "RustBrAuto 0.1.0-alpha.2 (unsigned)"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RustBrAuto" "DisplayVersion" "0.1.0-alpha.2"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RustBrAuto" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RustBrAuto" "NoModify" 1
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RustBrAuto" "NoRepair" 1

@@ -2,11 +2,15 @@
 
 RustBrAuto is a native Rust browser automation workspace for Windows 10/11 x64. Its egui desktop UI embeds Chromium through Microsoft WebView2. No Rust toolchain, Node.js, Python, Electron, paid API or JavaScript frontend is required to run the packaged application.
 
-**Status: 0.1.0-alpha.1 development release. The complete production specification is still in progress.** Read [current limitations](docs/LIMITATIONS.md) and [verification evidence](docs/VERIFICATION.md) before using it with real accounts. This application and its installer are unsigned.
+**Status: 0.1.0-alpha.2 development release. The complete production specification is still in progress.** Read [current limitations](docs/LIMITATIONS.md) and [verification evidence](docs/VERIFICATION.md) before using it with real accounts. This application and its installer are unsigned.
 
 [Releases](https://github.com/0xSkyler/rustbrauto/releases) · [User guide](docs/USER-GUIDE.md) · [Architecture](docs/ARCHITECTURE.md) · [Progress tracker](PROGRESS.md) · [Security](docs/SECURITY.md)
 
-[Verified Windows prerelease v0.1.0-alpha.1](https://github.com/0xSkyler/rustbrauto/releases/tag/v0.1.0-alpha.1) · [Delivery report and measured results](docs/DELIVERY-v0.1.0-alpha.1.md)
+[Earlier alpha.1 verification and measured results](docs/DELIVERY-v0.1.0-alpha.1.md)
+
+## Getting started
+
+The simplified workspace starts with Home, Browser, Workflows, Record and Results. Open your website in Browser, record a task, edit its numbered steps and save it. Choose Review and run when ready. The full canvas and advanced tools remain available. See the [quick-start guide](docs/USER-GUIDE.md).
 
 ## Run on Windows
 

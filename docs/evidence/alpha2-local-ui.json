@@ -1,0 +1,21 @@
+{
+  "version": "0.1.0-alpha.2",
+  "binary_sha256": "3739a243cfc114215c5022717fde405ada88acc684a36f85dbc2b35ec9946f47",
+  "verified_at": "2026-12-02T21:09:54.7145070+06:00",
+  "method": "Native Windows UI interaction via CUA; separate test workspace",
+  "normal_window_light_theme": true,
+  "old_saved_workflow_retained": true,
+  "new_empty_workflow": true,
+  "cancel_unsaved_prompt_preserves_steps": true,
+  "save_and_create_new_preserves_workflow": true,
+  "discard_then_undo_restores_recorded_draft": true,
+  "explicit_website_permission_request": true,
+  "native_permission_review": true,
+  "manual_ui_run_completed": true,
+  "recording_opens_separate_draft": true,
+  "canvas_and_step_views_retain_workflow": true,
+  "three_saved_workflows_available": true,
+  "webview_does_not_cover_run_panel": true,
+  "clean_close": true,
+  "unverified": "Broader accessibility certification, live email/AI providers, Windows 11, 100 live browsers and continuous operation remain open."
+}

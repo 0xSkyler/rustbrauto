@@ -5,6 +5,7 @@ mod mailflows;
 mod multi;
 mod services;
 mod smoke;
+mod workspace;
 
 use crate::{
     accounts::AccountStore,
@@ -56,21 +57,21 @@ enum Section {
 impl Section {
     fn name(self) -> &'static str {
         match self {
-            Self::Dashboard => "Dashboard",
+            Self::Dashboard => "Home",
             Self::Browser => "Browser",
-            Self::Builder => "Workflow Builder",
-            Self::Recorder => "Workflow Recorder",
-            Self::Commands => "Custom Commands",
-            Self::Ai => "AI Automation",
-            Self::Email => "Email Manager",
-            Self::Vault => "Password Vault",
-            Self::Accounts => "Account Manager",
-            Self::Scheduler => "Task Scheduler",
-            Self::History => "Execution History",
+            Self::Builder => "Workflows",
+            Self::Recorder => "Record",
+            Self::Commands => "Scripts",
+            Self::Ai => "AI assistant",
+            Self::Email => "Email",
+            Self::Vault => "Passwords",
+            Self::Accounts => "Accounts",
+            Self::Scheduler => "Schedules",
+            Self::History => "Results",
             Self::Logs => "Logs",
             Self::Settings => "Settings",
-            Self::Sessions => "Browser Manager",
-            Self::Data => "Data Manager",
+            Self::Sessions => "Browser sessions",
+            Self::Data => "Data",
         }
     }
     const ALL: [Self; 15] = [
@@ -126,6 +127,9 @@ pub struct App {
     node_json: String,
     library_filter: String,
     canvas_zoom: f32,
+    canvas_editor: bool,
+    confirm_new_recording: bool,
+    confirm_new_workflow: bool,
     canvas_pan: egui::Vec2,
     dragged_action: Option<usize>,
     link_from: Option<usize>,
@@ -241,6 +245,10 @@ impl App {
             .load("settings", "dark")?
             .and_then(|v| v.as_bool())
             .unwrap_or(true);
+        let canvas_editor = db
+            .load("settings", "canvas_editor")?
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
         theme(&cc.egui_ctx, dark);
         let mut fonts = egui::FontDefinitions::default();
         if let Some(root) = std::env::var_os("SystemRoot") {
@@ -285,6 +293,9 @@ impl App {
             node_json: String::new(),
             library_filter: String::new(),
             canvas_zoom: 1.,
+            canvas_editor,
+            confirm_new_recording: false,
+            confirm_new_workflow: false,
             canvas_pan: egui::Vec2::ZERO,
             dragged_action: None,
             link_from: None,
@@ -389,7 +400,7 @@ impl App {
             .into_iter()
             .filter_map(|(_, v)| serde_json::from_value(v).ok())
             .collect();
-        self.success("Workflow saved with a new revision");
+        self.success("Workflow saved. Earlier versions are available under Saved versions.");
         Ok(())
     }
     fn remember_edit(&mut self) {
@@ -704,215 +715,152 @@ impl App {
             self.smoke_cpu_sum += f64::from(self.cpu);
         }
     }
-    fn dashboard(&mut self, ui: &mut egui::Ui) {
-        ui.heading("Your browser. Your workflows.");
-        ui.label("Build reusable automation in a local Rust workspace.");
-        ui.add_space(24.);
-        ui.columns(3, |columns| {
-            for (column, title, value) in [
-                (0, "Saved workflows", self.workflows.len().to_string()),
-                (1, "Browser tabs", self.browser.tabs.len().to_string()),
-                (
-                    2,
-                    "Current run",
-                    format!("{:?}", self.runner.engine.state()),
-                ),
-            ] {
-                card(&mut columns[column], |ui| {
-                    ui.label(title);
-                    ui.label(RichText::new(value).size(28.).strong());
-                });
-            }
-        });
-        ui.add_space(24.);
-        card(ui, |ui| {
-            ui.heading("Start with a controlled environment");
-            ui.label("The built-in local test site exercises registration, protected inputs, email confirmation, login and a profile page.");
-            ui.add_space(10.);
-            ui.horizontal(|ui| {
-                if ui.button("Open test environment").clicked() {
-                    let result = self.browser.navigate(&self.site.url);
-                    self.message(result);
-                    self.section = Section::Browser;
-                }
-                if ui.button("Create workflow").clicked() {
-                    self.workflow = Workflow {
-                        version: 1,
-                        id: unique_id("workflow"),
-                        name: "New workflow".into(),
-                        steps: vec![],
-                        permissions: Permissions::default(),
-                    };
-                    self.selected = None;
-                    self.section = Section::Builder;
-                }
-                if ui.button("Record browser actions").clicked() {
-                    self.recorder.start();
-                    self.browser.set_recording(true);
-                    self.section = Section::Browser;
-                }
-            });
-        });
-        ui.add_space(20.);
-        ui.heading("Saved workflows");
-        for workflow in self.workflows.clone() {
-            ui.horizontal(|ui| {
-                ui.label(RichText::new(&workflow.name).strong());
-                ui.label(format!("{} steps", workflow.steps.len()));
-                if ui.small_button("Open").clicked() {
-                    self.workflow = workflow;
-                    self.selected = None;
-                    self.section = Section::Builder;
-                }
-            });
-        }
-        if self.workflows.is_empty() {
-            ui.label("Create or import a workflow to begin.");
-        }
-    }
     fn browser_view(&mut self, ctx: &egui::Context) -> Option<egui::Rect> {
         egui::SidePanel::right("execution-monitor")
             .default_width(310.)
             .min_width(230.)
             .resizable(true)
             .show(ctx, |ui| {
-                ui.heading("Execution monitor");
-                ui.label(format!("State: {:?}", self.runner.engine.state()));
-                ui.label(format!("{} steps completed", self.runner.completed));
-                self.run_intervention_controls(ui);
-                ui.separator();
-                ui.horizontal_wrapped(|ui| {
-                    if ui.button("Run workflow").clicked() {
-                        let result = self.prepare_run();
-                        self.message(result);
-                    }
-                    if ui
-                        .add_enabled(
-                            matches!(
+                egui::ScrollArea::vertical()
+                    .id_salt("execution-panel")
+                    .show(ui, |ui| {
+                        ui.heading("Your workflow");
+                        ui.label(RichText::new(&self.workflow.name).strong());
+                        ui.label(workspace::state_label(self.runner.engine.state()));
+                        if self.runner.active() || self.runner.completed > 0 {
+                            ui.label(format!("{} steps completed", self.runner.completed));
+                        }
+                        self.run_intervention_controls(ui);
+                        ui.separator();
+                        ui.horizontal_wrapped(|ui| {
+                            if !self.runner.active()
+                                && ui
+                                    .add_enabled(
+                                        !self.workflow.steps.is_empty(),
+                                        egui::Button::new("Review and run"),
+                                    )
+                                    .clicked()
+                            {
+                                let result = self.prepare_run();
+                                self.message(result);
+                            }
+                            if matches!(
                                 self.runner.engine.state(),
                                 EngineState::Running | EngineState::Waiting
-                            ),
-                            egui::Button::new("Pause"),
-                        )
-                        .clicked()
-                    {
-                        self.runner.pause(&self.browser);
-                    }
-                    if ui
-                        .add_enabled(
-                            self.runner.engine.state() == EngineState::Paused,
-                            egui::Button::new("Resume"),
-                        )
-                        .clicked()
-                    {
-                        let result = self.runner.resume(&self.browser);
-                        self.message(result);
-                    }
-                    if ui
-                        .add_enabled(self.runner.active(), egui::Button::new("Cancel"))
-                        .clicked()
-                    {
-                        self.runner.cancel(&self.browser);
-                    }
-                    if ui
-                        .add_enabled(self.runner.active(), egui::Button::new("Step"))
-                        .clicked()
-                    {
-                        let result = self.runner.step_once(&self.browser);
-                        self.message(result);
-                    }
-                });
-                ui.add_space(12.);
-                ui.label(if self.recorder.active {
-                    if self.recorder.paused {
-                        "Recorder paused"
-                    } else {
-                        "Recording browser actions"
-                    }
-                } else {
-                    "Recorder stopped"
-                });
-                ui.horizontal(|ui| {
-                    if ui
-                        .button(if self.recorder.active {
-                            "Stop recording"
-                        } else {
-                            "Record"
-                        })
-                        .clicked()
-                    {
-                        if self.recorder.active {
-                            self.recorder.stop();
-                        } else {
-                            self.recorder.start();
-                        }
-                        self.browser.set_recording(self.recorder.active);
-                    }
-                    if self.recorder.active
-                        && ui
-                            .button(if self.recorder.paused {
-                                "Resume capture"
-                            } else {
-                                "Pause capture"
-                            })
-                            .clicked()
-                    {
-                        self.recorder.paused = !self.recorder.paused;
-                        self.browser.set_recording(!self.recorder.paused);
-                    }
-                });
-                if !self.recorder.steps.is_empty()
-                    && ui
-                        .button(format!(
-                            "Edit {} recorded actions",
-                            self.recorder.steps.len()
-                        ))
-                        .clicked()
-                {
-                    self.remember_edit();
-                    self.workflow.steps = self.recorder.steps.clone();
-                    self.workflow.permissions.origins =
-                        vec![self.browser.current_origin().unwrap_or_default()];
-                    self.section = Section::Builder;
-                }
-                ui.separator();
-                ui.heading("Live log");
-                egui::ScrollArea::vertical()
-                    .id_salt("browser-log")
-                    .max_height(240.)
-                    .stick_to_bottom(true)
-                    .show(ui, |ui| {
-                        for log in self.runner.logs.iter().rev().take(40).rev() {
-                            ui.colored_label(
-                                if log.error {
-                                    Color32::from_rgb(245, 130, 120)
-                                } else {
-                                    ui.visuals().text_color()
-                                },
-                                format!("{}  {}", log.step, log.message),
-                            );
-                        }
-                    });
-                ui.separator();
-                ui.collapsing("Page inspection", |ui| {
-                    ui.horizontal(|ui| {
-                        if ui.button("DOM").clicked() {
-                            let result = self.browser.dom(0, json!({"op":"inspect"}));
-                            self.message(result);
-                        }
-                        if ui.button("Accessibility").clicked() {
-                            let result =
-                                self.browser
-                                    .protocol(0, "Accessibility.getFullAXTree", json!({}));
-                            self.message(result);
-                        }
-                    });
-                    egui::ScrollArea::vertical()
-                        .max_height(180.)
-                        .show(ui, |ui| {
-                            ui.monospace(&self.inspect);
+                            ) && ui.button("Pause").clicked()
+                            {
+                                self.runner.pause(&self.browser);
+                            }
+                            if self.runner.engine.state() == EngineState::Paused
+                                && ui.button("Resume").clicked()
+                            {
+                                let result = self.runner.resume(&self.browser);
+                                self.message(result);
+                            }
+                            if self.runner.active() && ui.button("Stop workflow").clicked() {
+                                self.runner.cancel(&self.browser);
+                            }
                         });
-                });
+                        if ui.button("Choose or edit workflow").clicked() {
+                            self.section = Section::Builder;
+                        }
+                        ui.add_space(12.);
+                        ui.label(if self.recorder.active {
+                            if self.recorder.paused {
+                                "Recorder paused"
+                            } else {
+                                "Recording browser actions"
+                            }
+                        } else {
+                            "Recorder stopped"
+                        });
+                        ui.horizontal(|ui| {
+                            if ui
+                                .button(if self.recorder.active {
+                                    "Stop recording"
+                                } else if !self.recorder.steps.is_empty() {
+                                    "Continue recording"
+                                } else {
+                                    "Start recording"
+                                })
+                                .clicked()
+                            {
+                                if self.recorder.active {
+                                    self.stop_recording();
+                                } else {
+                                    self.continue_recording();
+                                }
+                                self.browser.set_recording(self.recorder.active);
+                            }
+                            if self.recorder.active
+                                && ui
+                                    .button(if self.recorder.paused {
+                                        "Resume capture"
+                                    } else {
+                                        "Pause capture"
+                                    })
+                                    .clicked()
+                            {
+                                self.recorder.paused = !self.recorder.paused;
+                                self.browser.set_recording(!self.recorder.paused);
+                            }
+                        });
+                        if !self.recorder.steps.is_empty()
+                            && ui
+                                .button(format!(
+                                    "Edit recorded steps ({})",
+                                    self.recorder.steps.len()
+                                ))
+                                .clicked()
+                        {
+                            self.edit_recording();
+                        }
+                        ui.separator();
+                        ui.collapsing("Run details and debugging", |ui| {
+                            if self.runner.active() && ui.button("Run one step").clicked() {
+                                let result = self.runner.step_once(&self.browser);
+                                self.message(result);
+                            }
+                            egui::ScrollArea::vertical()
+                                .id_salt("browser-log")
+                                .max_height(240.)
+                                .stick_to_bottom(true)
+                                .show(ui, |ui| {
+                                    for log in self.runner.logs.iter().rev().take(40).rev() {
+                                        ui.colored_label(
+                                            if log.error {
+                                                Color32::from_rgb(245, 130, 120)
+                                            } else {
+                                                ui.visuals().text_color()
+                                            },
+                                            format!("{}  {}", log.step, log.message),
+                                        );
+                                    }
+                                });
+                        });
+                        ui.separator();
+                        ui.collapsing("Page inspection", |ui| {
+                            ui.horizontal(|ui| {
+                                if ui.button("DOM").clicked() {
+                                    let result = self.browser.dom(0, json!({"op":"inspect"}));
+                                    self.message(result);
+                                }
+                                if ui.button("Accessibility").clicked() {
+                                    let result = self.browser.protocol(
+                                        0,
+                                        "Accessibility.getFullAXTree",
+                                        json!({}),
+                                    );
+                                    self.message(result);
+                                }
+                            });
+                            egui::ScrollArea::vertical()
+                                .max_height(180.)
+                                .show(ui, |ui| {
+                                    ui.monospace(&self.inspect);
+                                });
+                        });
+                    });
             });
         let mut rect = None;
         egui::CentralPanel::default().show(ctx, |ui| {
@@ -938,7 +886,7 @@ impl App {
                     self.message(result);
                 }
             });
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 for (label, op) in [("Back", 0), ("Forward", 1), ("Reload", 2), ("Stop", 3)] {
                     if ui.small_button(label).clicked() {
                         let result = match op {
@@ -952,7 +900,7 @@ impl App {
                 }
                 let address = ui.add(
                     egui::TextEdit::singleline(&mut self.address)
-                        .desired_width(ui.available_width() - 85.)
+                        .desired_width((ui.available_width() - 155.).max(80.))
                         .hint_text("Enter an HTTPS address"),
                 );
                 if ui.button("Go").clicked()
@@ -962,7 +910,7 @@ impl App {
                     self.message(result);
                 }
                 if ui
-                    .small_button("Save")
+                    .small_button("Bookmark")
                     .on_hover_text("Bookmark current page")
                     .clicked()
                     && let Ok(url) = self.browser.current_url().and_then(|url| {
@@ -977,86 +925,88 @@ impl App {
                     self.bookmarks.push(url);
                 }
             });
-            ui.horizontal(|ui| {
-                if ui.small_button("Dev tools").clicked() {
-                    let result = self.browser.devtools();
-                    self.message(result);
-                }
-                if ui.small_button("Screenshot").clicked() {
-                    self.service.screenshot_path = rfd::FileDialog::new()
-                        .set_file_name("RustBrAuto-page.png")
-                        .save_file();
-                    if self.service.screenshot_path.is_some() {
-                        let result = self.browser.dom(8_000_000, json!({"op":"mask"}));
+            ui.collapsing("Page tools", |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    if ui.small_button("Developer tools").clicked() {
+                        let result = self.browser.devtools();
                         self.message(result);
                     }
-                }
-                ui.label("Zoom");
-                if ui
-                    .add(
-                        egui::DragValue::new(&mut self.zoom)
-                            .speed(0.05)
-                            .range(0.25..=3.),
-                    )
-                    .changed()
-                {
-                    let result = self.browser.zoom(self.zoom);
-                    self.message(result);
-                }
-                ui.add(
-                    egui::TextEdit::singleline(&mut self.find)
-                        .hint_text("Find in page")
-                        .desired_width(130.),
-                );
-                if ui.small_button("Find").clicked() {
-                    let result = self.browser.find(&self.find);
-                    self.message(result);
-                }
-                ui.menu_button("Bookmarks", |ui| {
-                    for url in self.bookmarks.clone() {
-                        if ui.button(&url).clicked() {
-                            let result = self.browser.navigate(&url);
+                    if ui.small_button("Screenshot").clicked() {
+                        self.service.screenshot_path = rfd::FileDialog::new()
+                            .set_file_name("RustBrAuto-page.png")
+                            .save_file();
+                        if self.service.screenshot_path.is_some() {
+                            let result = self.browser.dom(8_000_000, json!({"op":"mask"}));
                             self.message(result);
-                            ui.close();
                         }
                     }
-                });
-                ui.menu_button(format!("Popups ({})", self.popup_urls.len()), |ui| {
-                    let mut open = None;
-                    for (index, url) in self.popup_urls.iter().enumerate() {
-                        let title = crate::browser::browser_url(url)
-                            .map(|u| u.origin().ascii_serialization())
-                            .unwrap_or_else(|_| "Blocked address".into());
-                        if ui.button(format!("Open {title}")).clicked() {
-                            open = Some(index);
-                        }
-                    }
-                    if let Some(index) = open {
-                        let url = self.popup_urls.remove(index);
-                        let result = self.browser.open(&unique_id("popup"), &url);
-                        self.message(result);
-                        ui.close();
-                    }
-                });
-                ui.menu_button("History", |ui| {
-                    for url in self
-                        .history
-                        .iter()
-                        .rev()
-                        .take(20)
-                        .cloned()
-                        .collect::<Vec<_>>()
+                    ui.label("Zoom");
+                    if ui
+                        .add(
+                            egui::DragValue::new(&mut self.zoom)
+                                .speed(0.05)
+                                .range(0.25..=3.),
+                        )
+                        .changed()
                     {
-                        if ui.button(&url).clicked() {
-                            let result = self.browser.navigate(&url);
+                        let result = self.browser.zoom(self.zoom);
+                        self.message(result);
+                    }
+                    ui.add(
+                        egui::TextEdit::singleline(&mut self.find)
+                            .hint_text("Find in page")
+                            .desired_width(130.),
+                    );
+                    if ui.small_button("Find").clicked() {
+                        let result = self.browser.find(&self.find);
+                        self.message(result);
+                    }
+                    ui.menu_button("Bookmarks", |ui| {
+                        for url in self.bookmarks.clone() {
+                            if ui.button(&url).clicked() {
+                                let result = self.browser.navigate(&url);
+                                self.message(result);
+                                ui.close();
+                            }
+                        }
+                    });
+                    ui.menu_button(format!("Popups ({})", self.popup_urls.len()), |ui| {
+                        let mut open = None;
+                        for (index, url) in self.popup_urls.iter().enumerate() {
+                            let title = crate::browser::browser_url(url)
+                                .map(|u| u.origin().ascii_serialization())
+                                .unwrap_or_else(|_| "Blocked address".into());
+                            if ui.button(format!("Open {title}")).clicked() {
+                                open = Some(index);
+                            }
+                        }
+                        if let Some(index) = open {
+                            let url = self.popup_urls.remove(index);
+                            let result = self.browser.open(&unique_id("popup"), &url);
                             self.message(result);
                             ui.close();
                         }
-                    }
+                    });
+                    ui.menu_button("History", |ui| {
+                        for url in self
+                            .history
+                            .iter()
+                            .rev()
+                            .take(20)
+                            .cloned()
+                            .collect::<Vec<_>>()
+                        {
+                            if ui.button(&url).clicked() {
+                                let result = self.browser.navigate(&url);
+                                self.message(result);
+                                ui.close();
+                            }
+                        }
+                    });
                 });
             });
             ui.separator();
-            let available = ui.available_rect_before_wrap();
+            let available = ui.available_rect_before_wrap().intersect(ui.clip_rect());
             if available.width() > 20. && available.height() > 20. {
                 rect = Some(available);
             }
@@ -1178,6 +1128,56 @@ impl App {
         }
     }
     fn dialogs(&mut self, ctx: &egui::Context) {
+        if self.confirm_new_workflow {
+            let mut save = false;
+            let mut create = false;
+            let mut cancel = false;
+            egui::Window::new("Save your current draft?")
+                .collapsible(false)
+                .resizable(false)
+                .show(ctx, |ui| {
+                    ui.set_max_width(520.);
+                    ui.label("Your current workflow has unsaved changes. Save it before starting another workflow, or create a new draft without saving. Undo can restore the previous draft while the app stays open.");
+                    ui.horizontal_wrapped(|ui| {
+                        cancel = ui.button("Keep editing").clicked();
+                        save = ui.button("Save and create new").clicked();
+                        create = ui.button("Create without saving").clicked();
+                    });
+                });
+            if cancel {
+                self.confirm_new_workflow = false;
+            } else if save {
+                let result = self.save_workflow();
+                if result.is_ok() {
+                    self.create_empty_workflow();
+                }
+                self.message(result);
+            } else if create {
+                self.create_empty_workflow();
+            }
+        }
+        if self.confirm_new_recording {
+            let mut replace = false;
+            let mut cancel = false;
+            egui::Window::new("Replace this recording?")
+                .collapsible(false)
+                .resizable(false)
+                .show(ctx, |ui| {
+                    ui.set_max_width(480.);
+                    ui.label(format!("This clears {} captured steps. Save them as a workflow first if you want to keep them.", self.recorder.steps.len()));
+                    ui.horizontal(|ui| {
+                        cancel = ui.button("Keep these steps").clicked();
+                        replace = ui.button("Start new recording").clicked();
+                    });
+                });
+            if replace {
+                self.recorder.start();
+                self.confirm_new_recording = false;
+                self.continue_recording();
+            } else if cancel {
+                self.confirm_new_recording = false;
+            }
+        }
         if self.review_run {
             let mut start = false;
             let mut cancel = false;
@@ -1288,9 +1288,10 @@ impl eframe::App for App {
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         if ui
                             .add(
-                                egui::Button::new("Emergency stop")
+                                egui::Button::new(RichText::new("Stop all").color(Color32::WHITE))
                                     .fill(Color32::from_rgb(136, 47, 48)),
                             )
+                            .on_hover_text("Emergency stop all workflows and background requests")
                             .clicked()
                         {
                             self.runner.cancel(&self.browser);
@@ -1298,13 +1299,15 @@ impl eframe::App for App {
                                 runtime.runner.cancel(&runtime.browser);
                             }
                             self.worker_cancel.store(true, Ordering::SeqCst);
+                            self.stop_recording();
+                            self.success("Stop requested for all workflows, recording and background requests.");
                         }
-                        ui.label(format!("{:?}", self.runner.engine.state()));
+                        ui.label(workspace::state_label(self.runner.engine.state()));
                     });
                 });
             });
         egui::TopBottomPanel::bottom("workspace-status")
-            .exact_height(30.)
+            .min_height(32.)
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
                     ui.colored_label(
@@ -1316,46 +1319,17 @@ impl eframe::App for App {
                         &self.status,
                     );
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        ui.small(format!(
-                            "{} MiB • {:.1}% CPU • {} processes",
-                            self.ram / 1_048_576,
-                            self.cpu,
-                            self.process_count
-                        ));
+                        ui.menu_button("Resources", |ui| {
+                            ui.label(format!("Memory: {} MiB", self.ram / 1_048_576));
+                            let processors =
+                                std::thread::available_parallelism().map_or(1, |n| n.get());
+                            ui.label(format!("CPU: {:.1}%", self.cpu / processors as f32));
+                            ui.label(format!("Processes: {}", self.process_count));
+                        });
                     });
                 });
             });
-        egui::SidePanel::left("navigation")
-            .exact_width(195.)
-            .resizable(false)
-            .show(ctx, |ui| {
-                ui.add_space(18.);
-                ui.label(
-                    RichText::new("LOCAL WORKSPACE")
-                        .small()
-                        .color(ui.visuals().weak_text_color()),
-                );
-                ui.add_space(12.);
-                for section in Section::ALL {
-                    if matches!(section, Section::Email | Section::History) {
-                        ui.add_space(12.);
-                        ui.separator();
-                    }
-                    if ui
-                        .add_sized(
-                            [177., 31.],
-                            egui::Button::selectable(self.section == section, section.name()),
-                        )
-                        .clicked()
-                    {
-                        self.section = section;
-                    }
-                }
-                ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
-                    ui.small("Native Rust · WebView2");
-                    ui.small("0.1.0 development");
-                });
-            });
+        self.navigation(ctx);
         let browser_rect = if self.section == Section::Browser {
             self.browser_view(ctx)
         } else {
@@ -1386,6 +1360,9 @@ impl eframe::App for App {
             None
         };
         let obscured = self.review_run
+            || self.confirm_new_workflow
+            || self.confirm_new_recording
+            || egui::Popup::is_any_open(ctx)
             || (self.section != Section::Browser
                 && (self.runner.approval_needed
                     || self.runner.manual_needed.is_some()
@@ -1437,18 +1414,38 @@ fn theme(ctx: &egui::Context, dark: bool) {
         visuals.extreme_bg_color = Color32::from_rgb(10, 18, 25);
         visuals.widgets.noninteractive.bg_fill = Color32::from_rgb(23, 36, 47);
         visuals.widgets.inactive.bg_fill = Color32::from_rgb(30, 46, 59);
+        visuals.widgets.inactive.weak_bg_fill = Color32::from_rgb(30, 46, 59);
+        visuals.widgets.hovered.weak_bg_fill = Color32::from_rgb(43, 66, 80);
     }
+    let foreground = if dark {
+        Color32::from_rgb(230, 237, 243)
+    } else {
+        Color32::from_rgb(28, 43, 53)
+    };
+    visuals.override_text_color = None;
+    visuals.widgets.noninteractive.fg_stroke.color = foreground;
+    visuals.widgets.inactive.fg_stroke.color = foreground;
+    visuals.widgets.hovered.fg_stroke.color = foreground;
+    visuals.widgets.active.fg_stroke.color = foreground;
+    visuals.widgets.open.fg_stroke.color = foreground;
     visuals.selection.bg_fill = Color32::from_rgb(19, 106, 94);
+    visuals.selection.stroke.color = Color32::WHITE;
     ctx.set_visuals(visuals);
     ctx.style_mut(|style| {
         style.spacing.item_spacing = egui::vec2(9., 9.);
-        style.spacing.button_padding = egui::vec2(10., 6.);
+        style.spacing.button_padding = egui::vec2(12., 7.);
         style
             .text_styles
-            .insert(egui::TextStyle::Body, egui::FontId::proportional(14.));
+            .insert(egui::TextStyle::Body, egui::FontId::proportional(16.));
         style
             .text_styles
-            .insert(egui::TextStyle::Heading, egui::FontId::proportional(23.));
+            .insert(egui::TextStyle::Button, egui::FontId::proportional(15.));
+        style
+            .text_styles
+            .insert(egui::TextStyle::Small, egui::FontId::proportional(12.));
+        style
+            .text_styles
+            .insert(egui::TextStyle::Heading, egui::FontId::proportional(26.));
     });
 }
 fn card(ui: &mut egui::Ui, content: impl FnOnce(&mut egui::Ui)) {

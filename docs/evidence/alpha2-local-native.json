@@ -1,0 +1,21 @@
+{
+  "app_and_browser_memory_bytes": 2056318976,
+  "cpu_percent_one_core_units": 0.5263158082962036,
+  "credential_restart_check": true,
+  "elapsed_ms": 69384,
+  "mean_cpu_percent_one_core_units": 15.635897900046107,
+  "passed": true,
+  "peak_cpu_percent_one_core_units": 155.37086486816406,
+  "peak_memory_bytes": 2174681088,
+  "process_count": 25,
+  "registration_submissions": 4,
+  "resource_samples": 29,
+  "scoped_email_verification": true,
+  "screenshot_bytes": 49106,
+  "sessions": 4,
+  "soak_navigation_rounds": 11,
+  "soak_seconds": 60,
+  "steps_completed": 160,
+  "webview2": "158.0.4370.45",
+  "workflow_persistence": true
+}

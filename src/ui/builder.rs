@@ -37,6 +37,31 @@ const ACTIONS: [&str; 32] = [
     "Retrieve verification code",
     "Handle confirmation link",
 ];
+fn action_label(label: &str) -> &str {
+    match label {
+        "Navigate" => "Open a website",
+        "Fill" => "Type text",
+        "Select" => "Choose an option",
+        "Check" => "Toggle a checkbox",
+        "Key" => "Press a key",
+        "Wait element" => "Wait for an element",
+        "Assert text" => "Check page text",
+        "Branch" => "If / else",
+        "Repeat" => "Repeat steps",
+        "Call workflow" => "Run another workflow",
+        "Pause" => "Pause for me",
+        label => label,
+    }
+}
+fn has_origin_request(origins: &[String], url: &str) -> bool {
+    let Ok(expected) = crate::policy::canonical_origin(url) else {
+        return false;
+    };
+    origins
+        .iter()
+        .filter_map(|origin| crate::policy::canonical_origin(origin).ok())
+        .any(|origin| origin == expected)
+}
 fn css() -> Target {
     Target::Css {
         selector: "#element".into(),
@@ -215,7 +240,14 @@ impl App {
     fn add_action(&mut self, index: usize, position: Option<[f32; 2]>) {
         self.remember_edit();
         let mut step = Step::new(unique_id("node"), new_action(index));
-        step.name = step.action.label().into();
+        if let Action::Navigate { url } = &mut step.action
+            && let Some(current) = self.browser.current_url().ok().and_then(|url| {
+                crate::browser::persisted_url(&url, self.runner.protected_navigation)
+            })
+        {
+            *url = current;
+        }
+        step.name = action_label(step.action.label()).into();
         step.position = position.unwrap_or([
             45. + (self.workflow.steps.len() % 3) as f32 * 250.,
             45. + (self.workflow.steps.len() / 3) as f32 * 125.,
@@ -225,136 +257,165 @@ impl App {
     }
     pub(super) fn builder(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
-            ui.heading("Workflow canvas");
+            ui.heading("Workflow");
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui.button("Run").clicked() {
+                if ui
+                    .add(
+                        egui::Button::new(RichText::new("Review and run").color(Color32::WHITE))
+                            .fill(ui.visuals().selection.bg_fill),
+                    )
+                    .clicked()
+                {
                     let result = self.prepare_run();
                     self.message(result);
                 }
-                if ui.button("Save revision").clicked() {
+                if ui.button("Save workflow").clicked() {
                     let result = self.save_workflow();
                     self.message(result);
                 }
-                if ui.button("Validate").clicked() {
+                if ui.button("New workflow").clicked() {
+                    self.request_new_workflow();
+                }
+            });
+        });
+        ui.horizontal_wrapped(|ui| {
+            ui.label("Workflow name");
+            ui.add(egui::TextEdit::singleline(&mut self.workflow.name).desired_width(240.));
+            ui.menu_button("Open saved", |ui| {
+                if self.workflows.is_empty() {
+                    ui.label("Save a workflow to find it here.");
+                }
+                for workflow in self.workflows.clone() {
+                    if ui.button(&workflow.name).clicked() {
+                        self.remember_edit();
+                        self.workflow = workflow;
+                        self.selected = None;
+                        ui.close();
+                    }
+                }
+            });
+            let previous = self.canvas_editor;
+            ui.selectable_value(&mut self.canvas_editor, false, "Steps");
+            ui.selectable_value(&mut self.canvas_editor, true, "Canvas");
+            if previous != self.canvas_editor {
+                let result = self
+                    .db
+                    .save("settings", "canvas_editor", &json!(self.canvas_editor));
+                self.message(result);
+            }
+        });
+        ui.collapsing("More workflow tools", |ui| {
+            ui.horizontal_wrapped(|ui| {
+                if ui.button("Check workflow").clicked() {
                     let result = self.workflow.validate().map_err(anyhow::Error::from);
                     if result.is_ok() {
                         self.success("Workflow is valid");
                     }
                     self.message(result);
                 }
-            });
-        });
-        ui.horizontal_wrapped(|ui| {
-            ui.label("Name");
-            ui.add(egui::TextEdit::singleline(&mut self.workflow.name).desired_width(190.));
-            ui.menu_button("Open", |ui| {
-                for workflow in self.workflows.clone() {
-                    if ui.button(&workflow.name).clicked() {
-                        self.workflow = workflow;
-                        self.selected = None;
-                        self.undo.clear();
+                ui.menu_button("Templates", |ui| {
+                    if ui.button("Visit and inspect").clicked() {
+                        self.remember_edit();
+                        self.workflow = Workflow {
+                            version: 1,
+                            id: unique_id("workflow"),
+                            name: "Visit and inspect".into(),
+                            permissions: Permissions {
+                                origins: vec!["https://example.com".into()],
+                                files: vec![],
+                            },
+                            steps: vec![
+                                Step::new(
+                                    unique_id("node"),
+                                    Action::Navigate {
+                                        url: "https://example.com".into(),
+                                    },
+                                ),
+                                Step::new(
+                                    unique_id("node"),
+                                    Action::Extract {
+                                        target: Target::Css {
+                                            selector: "h1".into(),
+                                        },
+                                        variable: "heading".into(),
+                                    },
+                                ),
+                            ],
+                        };
+                        self.auto_layout();
                         ui.close();
                     }
+                    if ui.button("Registration lab").clicked() {
+                        self.remember_edit();
+                        self.workflow =
+                            super::services::registration_fixture_workflow(&self.site.url);
+                        self.auto_layout();
+                        ui.close();
+                    }
+                });
+                if ui.button("Import").clicked()
+                    && let Some(path) = rfd::FileDialog::new()
+                        .add_filter("Workflow JSON", &["json"])
+                        .pick_file()
+                {
+                    let result = (|| -> Result<()> {
+                        let bytes = crate::files::read_bounded(&path, 1_048_576)?;
+                        let mut workflow = parse_workflow(&bytes, &Limits::default())?;
+                        workflow.validate()?;
+                        workflow.id = unique_id("imported");
+                        self.remember_edit();
+                        self.workflow = workflow;
+                        self.selected = None;
+                        self.success("Imported as an unapproved draft");
+                        Ok(())
+                    })();
+                    self.message(result);
                 }
-            });
-            ui.menu_button("Templates", |ui| {
-                if ui.button("Visit and inspect").clicked() {
-                    self.remember_edit();
-                    self.workflow = Workflow {
-                        version: 1,
-                        id: unique_id("workflow"),
-                        name: "Visit and inspect".into(),
-                        permissions: Permissions {
-                            origins: vec!["https://example.com".into()],
-                            files: vec![],
-                        },
-                        steps: vec![
-                            Step::new(
-                                unique_id("node"),
-                                Action::Navigate {
-                                    url: "https://example.com".into(),
-                                },
-                            ),
-                            Step::new(
-                                unique_id("node"),
-                                Action::Extract {
-                                    target: Target::Css {
-                                        selector: "h1".into(),
-                                    },
-                                    variable: "heading".into(),
-                                },
-                            ),
-                        ],
-                    };
-                    self.auto_layout();
-                    ui.close();
+                if ui.button("Export").clicked()
+                    && let Some(path) = rfd::FileDialog::new()
+                        .set_file_name("workflow.rustbrauto.json")
+                        .save_file()
+                {
+                    let result = (|| -> Result<()> {
+                        self.workflow.validate()?;
+                        crate::files::atomic_write(
+                            &path,
+                            &serde_json::to_vec_pretty(&self.workflow)?,
+                        )
+                    })();
+                    self.message(result);
                 }
-                if ui.button("Registration lab").clicked() {
-                    self.remember_edit();
-                    self.workflow = super::services::registration_fixture_workflow(&self.site.url);
-                    self.auto_layout();
-                    ui.close();
-                }
-            });
-            if ui.button("Import").clicked()
-                && let Some(path) = rfd::FileDialog::new()
-                    .add_filter("Workflow JSON", &["json"])
-                    .pick_file()
-            {
-                let result = (|| -> Result<()> {
-                    let bytes = crate::files::read_bounded(&path, 1_048_576)?;
-                    let mut workflow = parse_workflow(&bytes, &Limits::default())?;
-                    workflow.validate()?;
-                    workflow.id = unique_id("imported");
-                    self.remember_edit();
-                    self.workflow = workflow;
+                if ui
+                    .add_enabled(!self.undo.is_empty(), egui::Button::new("Undo"))
+                    .clicked()
+                    && let Some(previous) = self.undo.pop()
+                {
+                    self.redo.push(self.workflow.clone());
+                    self.workflow = previous;
                     self.selected = None;
-                    self.success("Imported as an unapproved draft");
-                    Ok(())
-                })();
-                self.message(result);
-            }
-            if ui.button("Export").clicked()
-                && let Some(path) = rfd::FileDialog::new()
-                    .set_file_name("workflow.rustbrauto.json")
-                    .save_file()
-            {
-                let result = (|| -> Result<()> {
-                    self.workflow.validate()?;
-                    crate::files::atomic_write(&path, &serde_json::to_vec_pretty(&self.workflow)?)
-                })();
-                self.message(result);
-            }
-            if ui
-                .add_enabled(!self.undo.is_empty(), egui::Button::new("Undo"))
-                .clicked()
-                && let Some(previous) = self.undo.pop()
-            {
-                self.redo.push(self.workflow.clone());
-                self.workflow = previous;
-                self.selected = None;
-            }
-            if ui
-                .add_enabled(!self.redo.is_empty(), egui::Button::new("Redo"))
-                .clicked()
-                && let Some(next) = self.redo.pop()
-            {
-                self.undo.push(self.workflow.clone());
-                self.workflow = next;
-                self.selected = None;
-            }
-            if ui.button("Auto layout").clicked() {
-                self.remember_edit();
-                self.auto_layout();
-            }
-            ui.label("Zoom");
-            ui.add(
-                egui::Slider::new(&mut self.canvas_zoom, 0.4..=1.5)
-                    .show_value(false)
-                    .max_decimals(2),
-            );
+                }
+                if ui
+                    .add_enabled(!self.redo.is_empty(), egui::Button::new("Redo"))
+                    .clicked()
+                    && let Some(next) = self.redo.pop()
+                {
+                    self.undo.push(self.workflow.clone());
+                    self.workflow = next;
+                    self.selected = None;
+                }
+                if ui.button("Auto layout").clicked() {
+                    self.remember_edit();
+                    self.auto_layout();
+                }
+                ui.label("Zoom");
+                ui.add(
+                    egui::Slider::new(&mut self.canvas_zoom, 0.4..=1.5)
+                        .show_value(false)
+                        .max_decimals(2),
+                );
+            });
         });
-        ui.collapsing("Origins and file permissions", |ui| {
+        ui.collapsing("Website and file permissions", |ui| {
             ui.label("Only the exact origins reviewed at execution receive automation permission.");
             let mut remove = None;
             for (index, origin) in self.workflow.permissions.origins.iter_mut().enumerate() {
@@ -399,55 +460,60 @@ impl App {
             });
         });
         ui.separator();
-        let total = ui.available_width();
-        ui.horizontal_top(|ui| {
-            ui.allocate_ui_with_layout(
-                egui::vec2(155., 620.),
-                egui::Layout::top_down(egui::Align::Min),
-                |ui| {
-                    ui.label(RichText::new("ACTION LIBRARY").small().strong());
-                    ui.add(
-                        egui::TextEdit::singleline(&mut self.library_filter)
-                            .hint_text("Search actions")
-                            .desired_width(145.),
-                    );
-                    egui::ScrollArea::vertical()
-                        .id_salt("action-library")
-                        .max_height(560.)
-                        .show(ui, |ui| {
-                            for (index, label) in ACTIONS.iter().enumerate() {
-                                if !label
-                                    .to_lowercase()
-                                    .contains(&self.library_filter.to_lowercase())
-                                {
-                                    continue;
+        if self.canvas_editor {
+            let total = ui.available_width();
+            ui.horizontal_top(|ui| {
+                ui.allocate_ui_with_layout(
+                    egui::vec2(155., 620.),
+                    egui::Layout::top_down(egui::Align::Min),
+                    |ui| {
+                        ui.label(RichText::new("Add an action").strong());
+                        ui.add(
+                            egui::TextEdit::singleline(&mut self.library_filter)
+                                .hint_text("Search actions")
+                                .desired_width(145.),
+                        );
+                        egui::ScrollArea::vertical()
+                            .id_salt("action-library")
+                            .max_height(560.)
+                            .show(ui, |ui| {
+                                for (index, label) in ACTIONS.iter().enumerate() {
+                                    if !label
+                                        .to_lowercase()
+                                        .contains(&self.library_filter.to_lowercase())
+                                    {
+                                        continue;
+                                    }
+                                    let response = ui.add_sized(
+                                        [145., 29.],
+                                        egui::Button::new(action_label(label))
+                                            .sense(egui::Sense::click_and_drag()),
+                                    );
+                                    if response.clicked() {
+                                        self.add_action(index, None);
+                                    }
+                                    if response.drag_started() {
+                                        self.dragged_action = Some(index);
+                                    }
                                 }
-                                let response = ui.add_sized(
-                                    [145., 29.],
-                                    egui::Button::new(*label).sense(egui::Sense::click_and_drag()),
-                                );
-                                if response.clicked() {
-                                    self.add_action(index, None);
-                                }
-                                if response.drag_started() {
-                                    self.dragged_action = Some(index);
-                                }
-                            }
-                        });
-                },
-            );
-            ui.separator();
-            self.canvas(ui, (total - 470.).max(240.));
-            ui.separator();
-            ui.allocate_ui_with_layout(
-                egui::vec2(270., 620.),
-                egui::Layout::top_down(egui::Align::Min),
-                |ui| {
-                    self.node_panel(ui);
-                },
-            );
-        });
-        ui.collapsing("Revision history", |ui| {
+                            });
+                    },
+                );
+                ui.separator();
+                self.canvas(ui, (total - 470.).max(240.));
+                ui.separator();
+                ui.allocate_ui_with_layout(
+                    egui::vec2(270., 620.),
+                    egui::Layout::top_down(egui::Align::Min),
+                    |ui| {
+                        self.node_panel(ui);
+                    },
+                );
+            });
+        } else {
+            self.step_editor(ui);
+        }
+        ui.collapsing("Saved versions", |ui| {
             if let Ok(revisions) = self.db.revisions(&self.workflow.id) {
                 for (id, value) in revisions.into_iter().rev().take(20) {
                     ui.horizontal(|ui| {
@@ -491,6 +557,122 @@ impl App {
             }
         }
     }
+    fn step_editor(&mut self, ui: &mut egui::Ui) {
+        ui.horizontal_wrapped(|ui| {
+            ui.menu_button("Add step", |ui| {
+                ui.label("Choose what the browser should do.");
+                ui.add(
+                    egui::TextEdit::singleline(&mut self.library_filter)
+                        .hint_text("Search all actions"),
+                );
+                let common = [0, 4, 9, 10, 13, 15, 17, 22];
+                for index in common {
+                    if action_label(ACTIONS[index])
+                        .to_lowercase()
+                        .contains(&self.library_filter.to_lowercase())
+                        && ui.button(action_label(ACTIONS[index])).clicked()
+                    {
+                        self.add_action(index, None);
+                        ui.close();
+                    }
+                }
+                egui::CollapsingHeader::new("All actions")
+                    .open((!self.library_filter.is_empty()).then_some(true))
+                    .show(ui, |ui| {
+                        egui::ScrollArea::vertical()
+                            .max_height(320.)
+                            .show(ui, |ui| {
+                                for (index, label) in ACTIONS.iter().enumerate() {
+                                    if !common.contains(&index)
+                                        && action_label(label)
+                                            .to_lowercase()
+                                            .contains(&self.library_filter.to_lowercase())
+                                        && ui.button(action_label(label)).clicked()
+                                    {
+                                        self.add_action(index, None);
+                                        ui.close();
+                                    }
+                                }
+                            });
+                    });
+            });
+            if ui.button("Record steps instead").clicked() {
+                self.section = Section::Recorder;
+            }
+            ui.weak(format!("{} steps", self.workflow.steps.len()));
+        });
+        ui.add_space(12.);
+        if self.workflow.steps.is_empty() {
+            ui.heading("What should the browser do first?");
+            ui.label("Add “Open a website” to begin. Select each step to set its website, target or text.");
+            if ui.button("Add the first website step").clicked() {
+                self.add_action(0, None);
+            }
+            return;
+        }
+        if ui.available_width() >= 760. {
+            ui.columns(2, |columns| {
+                self.step_rows(&mut columns[0]);
+                self.node_panel(&mut columns[1]);
+            });
+        } else {
+            self.step_rows(ui);
+            ui.separator();
+            self.node_panel(ui);
+        }
+    }
+
+    fn step_rows(&mut self, ui: &mut egui::Ui) {
+        ui.label("Steps run from top to bottom. Select a step to edit it.");
+        egui::ScrollArea::vertical()
+            .id_salt("workflow-step-list")
+            .max_height(380.)
+            .show(ui, |ui| {
+                for index in 0..self.workflow.steps.len() {
+                    let step = &self.workflow.steps[index];
+                    let name = if step.name.is_empty() || step.name == step.action.label() {
+                        action_label(step.action.label())
+                    } else {
+                        &step.name
+                    };
+                    let label = format!("{}. {}", index + 1, name);
+                    ui.horizontal(|ui| {
+                        if ui
+                            .add_sized(
+                                [(ui.available_width() - 142.).max(80.), 42.],
+                                egui::Button::selectable(self.selected == Some(index), &label),
+                            )
+                            .on_hover_text(&label)
+                            .clicked()
+                        {
+                            self.select(index);
+                        }
+                        if ui
+                            .add_enabled(index > 0, egui::Button::new("Up"))
+                            .on_hover_text("Move this step earlier")
+                            .clicked()
+                        {
+                            self.remember_edit();
+                            self.workflow.steps.swap(index, index - 1);
+                            self.select(index - 1);
+                        }
+                        if ui
+                            .add_enabled(
+                                index + 1 < self.workflow.steps.len(),
+                                egui::Button::new("Down"),
+                            )
+                            .on_hover_text("Move this step later")
+                            .clicked()
+                        {
+                            self.remember_edit();
+                            self.workflow.steps.swap(index, index + 1);
+                            self.select(index + 1);
+                        }
+                    });
+                }
+            });
+    }
+
     fn auto_layout(&mut self) {
         for (index, step) in self.workflow.steps.iter_mut().enumerate() {
             step.position = [
@@ -694,10 +876,79 @@ impl App {
             );
         }
     }
+    fn step_permission_hints(&mut self, ui: &mut egui::Ui, index: usize) {
+        let action = &self.workflow.steps[index].action;
+        let origin = match action {
+            Action::Navigate { url } | Action::NewTab { url, .. } => {
+                crate::browser::browser_url(url)
+                    .ok()
+                    .map(|url| url.origin().ascii_serialization())
+            }
+            _ => None,
+        };
+        let file = match action {
+            Action::Screenshot { file_request_id } => Some((
+                file_request_id.clone(),
+                FilePurpose::Screenshot,
+                "screenshot.png",
+            )),
+            Action::Upload {
+                file_request_id, ..
+            } => Some((file_request_id.clone(), FilePurpose::Upload, "upload")),
+            Action::Download {
+                file_request_id, ..
+            } => Some((
+                file_request_id.clone(),
+                FilePurpose::Download,
+                "download.bin",
+            )),
+            Action::SaveResult {
+                file_request_id, ..
+            } => Some((
+                file_request_id.clone(),
+                FilePurpose::SaveResult,
+                "result.json",
+            )),
+            _ => None,
+        };
+        if let Some(origin) = origin
+            && !has_origin_request(&self.workflow.permissions.origins, &origin)
+        {
+            ui.label("This website needs to be included in your permission review:");
+            ui.label(&origin);
+            if ui.button("Add website to permission review").clicked() {
+                self.remember_edit();
+                self.workflow.permissions.origins.push(origin);
+                self.success(
+                    "Website added to the review. You approve access when starting the workflow.",
+                );
+            }
+        }
+        if let Some((id, purpose, name)) = file
+            && !self
+                .workflow
+                .permissions
+                .files
+                .iter()
+                .any(|request| request.id == id)
+        {
+            ui.label("Choose the actual file when you run this workflow.");
+            if ui.button("Add file permission request").clicked() {
+                self.remember_edit();
+                self.workflow.permissions.files.push(FilePermissionRequest {
+                    id,
+                    purpose,
+                    suggested_name: name.into(),
+                });
+                self.success("File request added. A native file dialog will ask you to choose the file at run time.");
+            }
+        }
+    }
+
     fn node_panel(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new("NODE CONFIGURATION").small().strong());
+        ui.label(RichText::new("Step details").strong().size(18.));
         let Some(index) = self.selected.filter(|i| *i < self.workflow.steps.len()) else {
-            ui.label("Select a node to configure its target, values and error behavior.");
+            ui.label("Select a step to change what it does.");
             return;
         };
         ui.horizontal_wrapped(|ui| {
@@ -736,65 +987,67 @@ impl App {
             .max_height(520.)
             .show(ui, |ui| {
                 let step = &mut self.workflow.steps[index];
-                ui.label("Node name");
+                ui.label("Step name");
                 ui.text_edit_singleline(&mut step.name);
-                ui.checkbox(&mut step.breakpoint, "Breakpoint before execution");
-                ui.horizontal(|ui| {
-                    ui.label("Timeout (ms)");
-                    ui.add(egui::DragValue::new(&mut step.timeout_ms).range(1..=120_000));
-                });
-                let mut on_error = match step.on_error {
-                    OnError::Stop {} => 0,
-                    OnError::Pause {} => 1,
-                    OnError::Retry { .. } => 2,
-                };
-                egui::ComboBox::from_id_salt("error-mode")
-                    .selected_text(
-                        ["Stop on failure", "Pause on failure", "Bounded safe retry"][on_error],
-                    )
-                    .show_ui(ui, |ui| {
-                        for (index, label) in
-                            ["Stop on failure", "Pause on failure", "Bounded safe retry"]
-                                .iter()
-                                .enumerate()
-                        {
-                            ui.selectable_value(&mut on_error, index, *label);
-                        }
+                ui.separator();
+                edit_action(ui, &mut step.action, 0);
+                ui.collapsing("Timing, retries and debugging", |ui| {
+                    ui.checkbox(&mut step.breakpoint, "Breakpoint before execution");
+                    ui.horizontal(|ui| {
+                        ui.label("Timeout (ms)");
+                        ui.add(egui::DragValue::new(&mut step.timeout_ms).range(1..=120_000));
                     });
-                if on_error
-                    != match step.on_error {
+                    let mut on_error = match step.on_error {
                         OnError::Stop {} => 0,
                         OnError::Pause {} => 1,
                         OnError::Retry { .. } => 2,
-                    }
-                {
-                    step.on_error = match on_error {
-                        1 => OnError::Pause {},
-                        2 => OnError::Retry {
-                            max_retries: 2,
-                            delay_ms: 500,
-                        },
-                        _ => OnError::Stop {},
                     };
-                }
-                if let OnError::Retry {
-                    max_retries,
-                    delay_ms,
-                } = &mut step.on_error
-                {
-                    ui.add(
-                        egui::DragValue::new(max_retries)
-                            .range(1..=3)
-                            .prefix("Retries "),
-                    );
-                    ui.add(
-                        egui::DragValue::new(delay_ms)
-                            .range(1..=30_000)
-                            .prefix("Delay ms "),
-                    );
-                }
-                ui.separator();
-                edit_action(ui, &mut step.action, 0);
+                    egui::ComboBox::from_id_salt("error-mode")
+                        .selected_text(
+                            ["Stop on failure", "Pause on failure", "Bounded safe retry"][on_error],
+                        )
+                        .show_ui(ui, |ui| {
+                            for (index, label) in
+                                ["Stop on failure", "Pause on failure", "Bounded safe retry"]
+                                    .iter()
+                                    .enumerate()
+                            {
+                                ui.selectable_value(&mut on_error, index, *label);
+                            }
+                        });
+                    if on_error
+                        != match step.on_error {
+                            OnError::Stop {} => 0,
+                            OnError::Pause {} => 1,
+                            OnError::Retry { .. } => 2,
+                        }
+                    {
+                        step.on_error = match on_error {
+                            1 => OnError::Pause {},
+                            2 => OnError::Retry {
+                                max_retries: 2,
+                                delay_ms: 500,
+                            },
+                            _ => OnError::Stop {},
+                        };
+                    }
+                    if let OnError::Retry {
+                        max_retries,
+                        delay_ms,
+                    } = &mut step.on_error
+                    {
+                        ui.add(
+                            egui::DragValue::new(max_retries)
+                                .range(1..=3)
+                                .prefix("Retries "),
+                        );
+                        ui.add(
+                            egui::DragValue::new(delay_ms)
+                                .range(1..=30_000)
+                                .prefix("Delay ms "),
+                        );
+                    }
+                });
             });
         if before != serde_json::to_vec(&self.workflow.steps[index]).unwrap_or_default() {
             self.undo.push(before_workflow);
@@ -805,6 +1058,7 @@ impl App {
             self.node_json =
                 serde_json::to_string_pretty(&self.workflow.steps[index]).unwrap_or_default();
         }
+        self.step_permission_hints(ui, index);
         let has_target = matches!(
             self.workflow.steps[index].action,
             Action::Click { .. }
@@ -820,17 +1074,14 @@ impl App {
                 | Action::Upload { .. }
                 | Action::Key { .. }
         );
-        if ui
-            .add_enabled(has_target, egui::Button::new("Pick target in live browser"))
-            .clicked()
-        {
+        if has_target && ui.button("Choose element in browser").clicked() {
             self.pick_pending = true;
             self.browser.set_recording(true);
             let result = self.browser.dom(0, json!({"op":"pick"}));
             self.message(result);
             self.section = Section::Browser;
         }
-        ui.collapsing("Advanced node JSON", |ui| {
+        ui.collapsing("Advanced step JSON", |ui| {
             ui.add(
                 egui::TextEdit::multiline(&mut self.node_json)
                     .code_editor()
@@ -853,41 +1104,72 @@ impl App {
         });
     }
     pub(super) fn recorder_view(&mut self, ui: &mut egui::Ui) {
-        ui.heading("Browser action recorder");
-        ui.label("Capture navigation and targets, then edit the resulting workflow. Input values are always replaced with temporary protected inputs.");
-        ui.horizontal(|ui| {
-            if ui.button("Start").clicked() {
-                self.recorder.start();
-                self.browser.set_recording(true);
-                self.section = Section::Browser;
+        ui.heading("Turn browser actions into a workflow");
+        ui.label(
+            "Start recording, use the website as usual, then stop and edit the captured steps.",
+        );
+        ui.add_space(12.);
+        ui.label("1. Open the website in Browser.");
+        ui.label("2. Record the clicks and form actions you want to repeat.");
+        ui.label("3. Choose Edit recorded steps, add input values and save your workflow.");
+        ui.add_space(14.);
+        ui.horizontal_wrapped(|ui| {
+            if ui
+                .button(if self.recorder.steps.is_empty() {
+                    "Start recording"
+                } else {
+                    "Continue recording"
+                })
+                .clicked()
+            {
+                self.continue_recording();
             }
             if ui
-                .button(if self.recorder.paused {
-                    "Resume"
-                } else {
-                    "Pause"
-                })
+                .add_enabled(
+                    self.recorder.active,
+                    egui::Button::new(if self.recorder.paused {
+                        "Resume"
+                    } else {
+                        "Pause"
+                    }),
+                )
                 .clicked()
             {
                 self.recorder.paused = !self.recorder.paused;
                 self.browser
                     .set_recording(self.recorder.active && !self.recorder.paused);
             }
-            if ui.button("Stop").clicked() {
-                self.recorder.stop();
-                self.browser.set_recording(false);
+            if ui
+                .add_enabled(self.recorder.active, egui::Button::new("Stop recording"))
+                .clicked()
+            {
+                self.stop_recording();
             }
-            if ui.button("Edit captured workflow").clicked() {
-                self.remember_edit();
-                self.workflow.steps = self.recorder.steps.clone();
-                self.workflow.permissions.origins =
-                    self.browser.current_origin().ok().into_iter().collect();
-                self.section = Section::Builder;
+            if ui
+                .add_enabled(
+                    !self.recorder.steps.is_empty(),
+                    egui::Button::new("Edit recorded steps"),
+                )
+                .clicked()
+            {
+                self.edit_recording();
             }
         });
+        ui.label("Typed values are not recorded. Passwords and other inputs are added securely when you edit or run the workflow.");
+        if !self.recorder.steps.is_empty() {
+            ui.collapsing("Recording options", |ui| {
+                if ui.button("Start a new recording").clicked() {
+                    self.confirm_new_recording = true;
+                }
+            });
+        }
         ui.separator();
         for (index, step) in self.recorder.steps.iter().enumerate() {
-            ui.label(format!("{}  {}", index + 1, step.action.label()));
+            ui.label(format!(
+                "{}. {}",
+                index + 1,
+                action_label(step.action.label())
+            ));
         }
     }
 }
@@ -1096,10 +1378,10 @@ fn edit_action(ui: &mut egui::Ui, action: &mut Action, depth: usize) {
     let old = action_index(action);
     let mut kind = old;
     egui::ComboBox::from_id_salt(ui.id().with("action-kind"))
-        .selected_text(action.label())
+        .selected_text(action_label(action.label()))
         .show_ui(ui, |ui| {
             for (index, label) in ACTIONS.iter().enumerate() {
-                ui.selectable_value(&mut kind, index, *label);
+                ui.selectable_value(&mut kind, index, action_label(label));
             }
         });
     if kind != old {
@@ -1107,7 +1389,7 @@ fn edit_action(ui: &mut egui::Ui, action: &mut Action, depth: usize) {
     }
     match action {
         Action::Email { operation } => edit_mail_operation(ui, operation),
-        Action::Navigate { url } => text_field(ui, "Destination URL", url),
+        Action::Navigate { url } => text_field(ui, "Website address", url),
         Action::NewTab { name, url } => {
             text_field(ui, "Tab alias", name);
             text_field(ui, "URL", url);
@@ -1377,5 +1659,22 @@ fn edit_mail_operation(ui: &mut egui::Ui, operation: &mut crate::mailflow::MailO
             text_field(ui, "Registration request ID", request_id);
             ui.label("Only the matching request in this browser session and run can supply verification data.");
         }
+    }
+}
+
+#[cfg(test)]
+mod usability_tests {
+    use super::*;
+
+    #[test]
+    fn existing_origin_requests_match_trailing_slashes_and_default_ports() {
+        let origins = vec![
+            "https://example.com/".into(),
+            "https://other.example:443".into(),
+        ];
+        assert!(has_origin_request(&origins, "https://example.com"));
+        assert!(has_origin_request(&origins, "https://other.example"));
+        assert!(!has_origin_request(&origins, "https://example.com.evil"));
+        assert!(!has_origin_request(&origins, "https://third.example"));
     }
 }

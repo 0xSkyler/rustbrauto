@@ -1,11 +1,11 @@
 # Current limitations and release gates
 
-Version 0.1.0-alpha.1 is a functional Windows development release, not completion of the full production specification. Preserve these gaps when continuing development.
+Version 0.1.0-alpha.2 is a functional Windows development release, not completion of the full production specification. Preserve these gaps when continuing development.
 
 - Native UI/browser execution is verified on the recorded Windows 10 x64 host. Windows 11 consumer-device testing and clean-machine installation testing remain separate gates. GitHub's Windows Server runner is not equivalent to either consumer OS.
 - 1–100 sessions can be configured with isolated profile paths. Actual concurrent native testing currently covers up to four sessions. Resident/concurrency/memory budgets must be chosen for the machine; 100 rendered browsers on a laptop are not promised.
 - Imported workflows are limited to 1 MiB, 1,000 configured/generated nodes in an execution, nesting depth 16, 100,000 transitions and one hour per run. Loops/retries/variables/script plans have additional safety limits. These budgets are not yet user configurable, so unlimited steps and unrestricted continuous runs are not implemented.
-- The visual canvas edits ordered structured workflows, branches and collapsible groups. It does not implement arbitrary cyclic graph connections or n8n feature parity. Clipboard JSON is validated before use. Missing-selector repair changes only a paused action's target.
+- The default numbered editor and optional canvas edit ordered structured workflows, branches and collapsible groups. It does not implement arbitrary cyclic graph connections or n8n feature parity. Clipboard JSON is validated before use. Missing-selector repair changes only a paused action's target.
 - The DOM engine handles top-level documents and open shadow roots. Cross-origin iframe automation, closed shadow roots, complex custom accessibility widgets and all possible website-specific form behavior are not universal. Automatic challenge detection is conservative and incomplete; use Pause for other security challenges.
 - The recorder captures navigation, clicks and form changes. Other action types must be added/configured manually. Complex SPA event sequences need explicit waits/assertions and target review.
 - Sandboxed scripts produce typed plans rather than receiving unrestricted direct browser objects. Windows Jobs enforce resource limits, not an AppContainer or OS network sandbox. Rhai exposes no file/network/system APIs. The native editor provides highlighting, symbol autocomplete and safe line/column errors; a script variable debugger remains open.
