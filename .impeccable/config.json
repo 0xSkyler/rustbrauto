@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "src/fixture_dashboard.html"
+        ],
+        "createdAt": "2026-12-02T05:36:06.192Z",
+        "reason": "Agent review: controlled local test fixture uses unoverridden browser h1 and h2 defaults above a 16px body; the detector incorrectly reports all three roles as 16px."
+      }
+    ]
+  }
+}
