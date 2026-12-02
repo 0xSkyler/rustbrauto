@@ -43,7 +43,7 @@ Messages must match the mailbox, sender, recipient, request time and approved de
 
 ## Commands, AI, scheduling and data
 
-Custom Commands plans restricted Rhai scripts. `emit` accepts a serialized Step; `variables` holds public inputs, `parse_json`, map `.to_json()` and `regex_matches` support transformations. Validate a plan, append it to a workflow and use ordinary permissions/debugging. Scripts have no shell/file/network/credential bindings and cannot import modules. Syntax highlighting, language-server autocomplete and a dedicated variable debugger are not yet provided.
+Custom Commands plans restricted Rhai scripts. `emit` accepts a serialized Step; `variables` holds public inputs, `parse_json`, map `.to_json()` and `regex_matches` support transformations. The native editor highlights syntax. Use Ctrl+Space or Autocomplete to complete built-in functions and local declarations at the caret. Validation errors report a safe line/column and corrective guidance without copying script contents into logs. Validate a plan, append it to a workflow and use ordinary permissions/step debugging. Scripts have no shell/file/network/credential bindings and cannot import modules. A dedicated script variable debugger is not yet provided.
 
 AI Automation connects to an explicitly enabled local Ollama endpoint/model. Enter your own task, review the proposed structured workflow and its permissions, then execute through the deterministic engine. Install/configure Ollama separately. No webpage/email content or vault secrets are sent to the model. This release does not provide autonomous AI replanning from live page observations.
 

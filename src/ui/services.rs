@@ -324,12 +324,7 @@ impl App {
     pub(super) fn commands(&mut self, ui: &mut egui::Ui) {
         ui.heading("Custom commands");
         ui.label("Rhai scripts build typed plans under native permissions. Functions, variables, expressions, JSON and bounded loops are supported.");
-        ui.add(
-            egui::TextEdit::multiline(&mut self.service.script)
-                .code_editor()
-                .desired_rows(18)
-                .desired_width(f32::INFINITY),
-        );
+        super::code_editor::show(ui, &mut self.service.script, 18);
         ui.horizontal_wrapped(|ui| {
             if ui
                 .add_enabled(self.busy.is_none(), egui::Button::new("Validate and plan"))
@@ -1276,6 +1271,7 @@ fn secret_field(ui: &mut egui::Ui, label: &str, value: &mut Zeroizing<String>, p
     ui.label(label);
     ui.add(
         egui::TextEdit::singleline(&mut **value)
+            .id(ui.id().with(("secret-field", label)))
             .password(password)
             .desired_width(450.),
     );

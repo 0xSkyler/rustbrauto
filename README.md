@@ -22,7 +22,7 @@ Unsigned application files may trigger Windows reputation warnings. No code-sign
 - Typed versioned workflows, editable node canvas, searchable action library, structured branches/groups/loops, reusable pinned sub-workflows, variables, assertions, retry/pause behavior, breakpoints, step execution, import/export and saved revisions.
 - CSS/XPath/text/role/label targets and bounded ordered fallbacks. Missing, ambiguous or obscured targets and recognized browser challenges pause for manual repair. Cross-origin frames and closed shadow DOM are not supported.
 - Recorder for navigation, clicks and form changes. Raw form values never cross its bridge. Recordings become editable nodes with protected manual input references.
-- Rhai planning scripts with JSON/regex support, functions and exceptions; typed output, restricted APIs, operation/allocation limits, a separate Rust worker, Windows memory/process limits and a host deadline.
+- Rhai planning scripts with native syntax highlighting, symbol autocomplete, safe line/column errors, JSON/regex support, functions and exceptions; typed output, restricted APIs, operation/allocation limits, a separate Rust worker, Windows memory/process limits and a host deadline.
 - Local-first authenticated-encryption vault, DPAPI protection, optional Argon2 master password, origin-bound credentials, secure generation, automatic locking and encrypted backup/restore.
 - Account records with encrypted identity references, website/category/status filters, history and persistent session links.
 - Multiple authorized Gmail/Outlook OAuth mailboxes and compatible TLS IMAP accounts, including Yahoo app-password configurations; inbox/search/plain-text previews and encrypted token renewal.

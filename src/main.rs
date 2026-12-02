@@ -85,6 +85,11 @@ fn run() -> Result<()> {
             &Default::default(),
             cancelled(),
         )?;
+        let syntax =
+            rustbrauto::scripting::plan("\nlet value = ;", &Default::default(), cancelled())
+                .err()
+                .context("Invalid script unexpectedly succeeded")?;
+        anyhow::ensure!(syntax.line == Some(2), "Script worker lost error location");
         let started = std::time::Instant::now();
         anyhow::ensure!(
             rustbrauto::scripting::plan(
@@ -139,6 +144,12 @@ fn run() -> Result<()> {
             .join("RustBrAuto")
         }
     };
+    if smoke && data_dir.exists() {
+        anyhow::ensure!(
+            std::fs::read_dir(&data_dir)?.next().is_none(),
+            "Smoke tests require a fresh, empty data directory"
+        );
+    }
     std::fs::create_dir_all(&data_dir)?;
     #[cfg(windows)]
     let _instance = {

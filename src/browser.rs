@@ -147,6 +147,25 @@ pub fn persisted_url(input: &str, protected: bool) -> Option<String> {
         safe_history_url(input)
     }
 }
+pub fn inspection_without_form_values(mut value: Value) -> Value {
+    if let Some(nodes) = value.get_mut("nodes").and_then(Value::as_array_mut) {
+        for node in nodes {
+            if let Some(fields) = node.as_object_mut() {
+                fields.remove("value");
+                if let Some(properties) = fields.get_mut("properties").and_then(Value::as_array_mut)
+                {
+                    properties.retain(|p| {
+                        !matches!(
+                            p.get("name").and_then(Value::as_str),
+                            Some("value" | "valuetext" | "valuenow")
+                        )
+                    });
+                }
+            }
+        }
+    }
+    value
+}
 
 impl Browser {
     pub fn fork(&self, profile: &Path) -> Result<Self> {
@@ -667,6 +686,15 @@ impl Browser {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn accessibility_inspection_retains_roles_but_removes_form_values() {
+        let raw = json!({"nodes":[{"role":{"value":"textbox"},"name":{"value":"Code"},"value":{"value":"123456"},"properties":[{"name":"valuetext","value":{"value":"123456"}},{"name":"required","value":{"value":true}}]}]});
+        let safe = inspection_without_form_values(raw);
+        assert_eq!(safe["nodes"][0]["role"]["value"], "textbox");
+        assert_eq!(safe["nodes"][0]["name"]["value"], "Code");
+        assert!(!safe.to_string().contains("123456"));
+        assert_eq!(safe["nodes"][0]["properties"].as_array().unwrap().len(), 1);
+    }
     #[test]
     fn protected_confirmation_paths_are_never_persisted() {
         assert_eq!(

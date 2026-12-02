@@ -2,6 +2,7 @@ Unicode true
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
 !include "x64.nsh"
+!include "WinVer.nsh"
 Name "RustBrAuto 0.1.0-alpha.1"
 OutFile "${OUTPUT}"
 InstallDir "$LOCALAPPDATA\Programs\RustBrAuto"
@@ -23,6 +24,10 @@ VIAddVersionKey "LegalCopyright" "RustBrAuto contributors"
 
 Function .onInit
   SetRegView 64
+  ${IfNot} ${AtLeastWin10}
+    MessageBox MB_OK|MB_ICONSTOP "RustBrAuto requires Windows 10 or Windows 11."
+    Abort
+  ${EndIf}
   ${IfNot} ${RunningX64}
     MessageBox MB_OK|MB_ICONSTOP "RustBrAuto requires 64-bit Windows 10 or Windows 11."
     Abort

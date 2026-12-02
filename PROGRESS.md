@@ -12,7 +12,7 @@ Updated: 2026-12-02 (Asia/Dhaka). Continued the original native Rust implementat
 | 4 Automation engine | Implemented and tested | Typed steps, branches/repeats/calls, permissions, journal, uncertain-outcome recovery; configurable larger budgets open |
 | 5 Visual builder | Implemented structured editor | Native canvas, drag/configure/connect, nested groups, history, undo/redo, debugging; arbitrary graph parity open |
 | 6 Recorder | Working supported subset | Navigation/click/form changes → editable protected nodes; other event types open |
-| 7 Scripting | Working restricted planner | Separate Rust process, Windows Job memory/process limits, deadline, typed output; editor language tooling open |
+| 7 Scripting | Working restricted planner and editor | Separate Rust process, Windows Job memory/process limits, deadline, typed output; native highlighting/autocomplete and safe line/column errors; variable debugger open |
 | 8 Email | Real implementations plus mock protocol tests | OAuth Gmail/Outlook, TLS IMAP/Yahoo configuration, multiple encrypted connections; live-provider certification open |
 | 9 Vault | Implemented, real Windows protection tested | DPAPI, XChaCha20-Poly1305, optional Argon2 master, lock, generation, encrypted backup/tamper/restore tests |
 | 10 Accounts and verification | Integrated and exercised | Secure references, category/status/session links; scoped matching, one-use protected code/link; native concurrent registration |
@@ -20,8 +20,8 @@ Updated: 2026-12-02 (Asia/Dhaka). Continued the original native Rust implementat
 | 12 Scheduling | Implemented while app is open | Pinned revision queue, priority, intervals, deduplication, interrupted review; Windows service/unattended writes open |
 | 13 UI refinement | Native interaction review passed for key flows | Theme, accessibility controls, add/undo/redo/save, browser/recorder; wider UI/assistive-tech audit open |
 | 14 Security audit | Internal review recorded | Zero known vulnerability findings; seven maintenance warnings, 366-package license/text inventory; no external certification |
-| 15 Automated testing | 75 tests passed at this checkpoint | Full fmt + strict all-target Clippy + tests; controlled native tests, final refreshed release checks pending |
-| 16 Windows compilation | Genuine optimized x64 EXE compiled | Static CRT; final source rebuild/startup pending |
+| 15 Automated testing | 79 tests passed at this checkpoint | Full fmt + strict all-target Clippy + tests; expanded native controls, final artifact stability test running |
+| 16 Windows compilation | Genuine optimized x64 EXE compiled and self-checked | Static CRT, Direct3D 12 renderer; script worker limits/location and existing-workspace protection passed |
 | 17 Packaging and GitHub release | In progress | NSIS/portable/scripts/checksums/CI implemented; assets not yet published/verified |
 | 18 Final verification | Open | Final artifact checks, GitHub CI/downloads, measured soak report and remaining limitations |
 
@@ -45,12 +45,13 @@ Updated: 2026-12-02 (Asia/Dhaka). Continued the original native Rust implementat
 
 ## Recorded checkpoint
 
-- 75 workspace tests passed; strict workspace/all-target Clippy passed. No warnings are suppressed.
-- Real native two-session run: 40 steps, two submissions, scoped email code retrieval, vault credentials, confirmation/login/profile/screenshot/persistence; 5,009 ms on the recorded Ryzen 5 5500U host.
+- 79 workspace tests passed; strict workspace/all-target Clippy passed. No warnings are suppressed.
+- Real native two-session Direct3D run: 80 steps, two submissions, scoped email code retrieval, vault credentials, confirmation/login/profile, upload/download, masked screenshots, tabs and persistence; 6,371 ms on the recorded Ryzen 5 5500U host.
 - Native profile isolation/persistence and eframe/WebView2 compatibility passed.
 - Native UI recording and workflow editing were exercised through accessible controls.
-- Windows release compilation succeeded; a release-only developer-tools feature gate was found and fixed.
-- A four-session, fifteen-minute development stability/navigation run is underway. It is not continuous-operation certification.
-- License declarations/texts collected for 366 Windows packages. Microsoft WebView2 bootstrapper Authenticode signature verified as Valid / Microsoft Corporation.
+- Windows release compilation and executable self-check succeeded. Release tests also reject invalid scripts with line information and protect existing workspaces from the test harness.
+- The earlier four-session, fifteen-minute development soak passed. A separate four-session, 160-step/fifteen-minute stability test of the current optimized executable is running; it is not continuous-operation certification.
+- GitHub Windows CI run 46804900003 passed all Windows gates, including native tests, optimized build, package startup and safe uninstall. The later editor/security changes require another CI run before publication.
+- License declarations/texts collected for 366 Windows packages, including Microsoft SDK loader license/notices matched against the official SDK binary. Microsoft WebView2 bootstrapper Authenticode signature verified as Valid / Microsoft Corporation.
 
 See docs/CHECKPOINT.md for the exact continuation point, docs/VERIFICATION.md for measured evidence and docs/SECURITY.md for security findings. Original requirements remain the product contract; partial coverage is explicitly identified rather than represented as complete.

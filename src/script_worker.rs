@@ -29,10 +29,17 @@ impl Drop for Request {
 #[serde(deny_unknown_fields)]
 struct Reply {
     steps: Option<Vec<Step>>,
-    error: Option<String>,
+    error: Option<Fault>,
+}
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Fault {
+    code: String,
+    line: Option<usize>,
+    column: Option<usize>,
 }
 fn failure(code: &'static str) -> ScriptError {
-    ScriptError { code }
+    ScriptError::new(code)
 }
 
 pub fn worker_main() -> anyhow::Result<()> {
@@ -55,7 +62,11 @@ pub fn worker_main() -> anyhow::Result<()> {
         },
         Err(error) => Reply {
             steps: None,
-            error: Some(error.code.into()),
+            error: Some(Fault {
+                code: error.code.into(),
+                line: error.line,
+                column: error.column,
+            }),
         },
     };
     let output = Zeroizing::new(serde_json::to_vec(&reply)?);
@@ -220,6 +231,20 @@ pub fn plan(
         serde_json::from_slice(&output).map_err(|_| failure("invalid_script_plan"))?;
     match (reply.steps, reply.error) {
         (Some(steps), None) => Ok(steps),
+        (None, Some(error)) => {
+            let code = match error.code.as_str() {
+                "nested_script_denied" => "nested_script_denied",
+                "invalid_script_plan" => "invalid_script_plan",
+                "script_input_limit" => "script_input_limit",
+                "invalid_script_variables" => "invalid_script_variables",
+                _ => "script_rejected",
+            };
+            Err(ScriptError {
+                code,
+                line: error.line.filter(|n| *n <= 32_769),
+                column: error.column.filter(|n| *n <= 32_769),
+            })
+        }
         _ => Err(failure("script_rejected")),
     }
 }

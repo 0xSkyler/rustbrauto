@@ -1,4 +1,5 @@
 mod builder;
+mod code_editor;
 mod data_view;
 mod mailflows;
 mod multi;
@@ -647,10 +648,12 @@ impl App {
                     result: Ok(result),
                     ..
                 } => {
-                    self.inspect = serde_json::to_string_pretty(&result)?
-                        .chars()
-                        .take(100_000)
-                        .collect();
+                    self.inspect = serde_json::to_string_pretty(
+                        &crate::browser::inspection_without_form_values(result),
+                    )?
+                    .chars()
+                    .take(100_000)
+                    .collect();
                 }
                 BrowserEvent::Download { success, .. } => {
                     self.success(if success {
@@ -1201,7 +1204,7 @@ impl App {
             && self.section != Section::Browser
         {
             let mut submit = false;
-            egui::Window::new("Protected workflow input").collapsible(false).show(ctx,|ui|{ui.label(input);ui.label("This value stays temporary and is excluded from workflow exports, logs and AI.");ui.add(egui::TextEdit::singleline(&mut *self.runner.manual_value).password(true));submit=ui.button("Use once for this step").clicked();});
+            egui::Window::new("Protected workflow input").collapsible(false).show(ctx,|ui|{ui.label(input);ui.label("This value stays temporary and is excluded from workflow exports, logs and AI.");ui.add(egui::TextEdit::singleline(&mut *self.runner.manual_value).id(egui::Id::new(("protected-input",&self.active_session,&self.runner.run_id,&self.runner.current_step))).password(true));submit=ui.button("Use once for this step").clicked();});
             if submit {
                 self.runner.supply_manual();
             }
@@ -1358,7 +1361,7 @@ impl eframe::App for App {
         } else {
             egui::CentralPanel::default().show(ctx, |ui| {
                 egui::ScrollArea::vertical()
-                    .id_salt("section-content")
+                    .id_salt(self.section.name())
                     .show(ui, |ui| {
                         ui.add_space(16.);
                         match self.section {
@@ -1504,7 +1507,17 @@ impl App {
         if let Some(input) = self.runner.manual_needed.clone() {
             ui.separator();
             ui.label(format!("Protected input: {input}"));
-            ui.add(egui::TextEdit::singleline(&mut *self.runner.manual_value).password(true));
+            ui.add(
+                egui::TextEdit::singleline(&mut *self.runner.manual_value)
+                    .id(egui::Id::new((
+                        "protected-input",
+                        &self.active_session,
+                        &self.runner.run_id,
+                        &self.runner.current_step,
+                        &input,
+                    )))
+                    .password(true),
+            );
             if ui.button("Use once for this step").clicked() {
                 self.runner.supply_manual();
             }

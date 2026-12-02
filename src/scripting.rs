@@ -8,11 +8,34 @@ use std::{
     time::{Duration, Instant},
 };
 
-#[derive(Debug, thiserror::Error)]
-#[error("{code}")]
+#[derive(Debug)]
 pub struct ScriptError {
     pub code: &'static str,
+    pub line: Option<usize>,
+    pub column: Option<usize>,
 }
+impl ScriptError {
+    pub const fn new(code: &'static str) -> Self {
+        Self {
+            code,
+            line: None,
+            column: None,
+        }
+    }
+}
+impl std::fmt::Display for ScriptError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.code)?;
+        if let Some(line) = self.line {
+            write!(f, " at line {line}")?;
+        }
+        if let Some(column) = self.column {
+            write!(f, ", column {column}")?;
+        }
+        write!(f, ". Check syntax, execution limits and emitted Step JSON.")
+    }
+}
+impl std::error::Error for ScriptError {}
 pub fn plan(
     source: &str,
     variables: &BTreeMap<String, serde_json::Value>,
@@ -36,14 +59,10 @@ pub(crate) fn plan_in_process(
         || variables.len() > 64
         || serde_json::to_vec(variables).map_or(true, |bytes| bytes.len() > 1_048_576)
     {
-        return Err(ScriptError {
-            code: "script_input_limit",
-        });
+        return Err(ScriptError::new("script_input_limit"));
     }
     if cancel.load(Ordering::Relaxed) {
-        return Err(ScriptError {
-            code: "script_cancelled",
-        });
+        return Err(ScriptError::new("script_cancelled"));
     }
     let output = std::rc::Rc::new(std::cell::RefCell::new((Vec::<Step>::new(), 0usize)));
     let emitted = output.clone();
@@ -117,14 +136,15 @@ pub(crate) fn plan_in_process(
         },
     );
     let mut scope = rhai::Scope::new();
-    let values = rhai::serde::to_dynamic(variables).map_err(|_| ScriptError {
-        code: "invalid_script_variables",
-    })?;
+    let values = rhai::serde::to_dynamic(variables)
+        .map_err(|_| ScriptError::new("invalid_script_variables"))?;
     scope.push_constant("variables", values);
     let _ = engine
         .eval_with_scope::<rhai::Dynamic>(&mut scope, source)
-        .map_err(|_| ScriptError {
+        .map_err(|error| ScriptError {
             code: "script_rejected",
+            line: error.position().line(),
+            column: error.position().position(),
         })?;
     let steps = output.borrow().0.clone();
     fn nested_script(steps: &[Step]) -> bool {
@@ -140,9 +160,7 @@ pub(crate) fn plan_in_process(
         })
     }
     if nested_script(&steps) {
-        return Err(ScriptError {
-            code: "nested_script_denied",
-        });
+        return Err(ScriptError::new("nested_script_denied"));
     }
     let mut workflow = Workflow {
         steps: steps.clone(),
@@ -160,14 +178,24 @@ pub(crate) fn plan_in_process(
             ),
         );
     }
-    ValidatedWorkflow::new(workflow).map_err(|_| ScriptError {
-        code: "invalid_script_plan",
-    })?;
+    ValidatedWorkflow::new(workflow).map_err(|_| ScriptError::new("invalid_script_plan"))?;
     Ok(steps)
 }
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn syntax_errors_report_a_location_without_echoing_source() {
+        let error = plan(
+            "\nlet private_value = ;",
+            &BTreeMap::new(),
+            Arc::new(AtomicBool::new(false)),
+        )
+        .err()
+        .unwrap();
+        assert_eq!(error.line, Some(2));
+        assert!(!error.to_string().contains("private_value"));
+    }
     #[test]
     fn bounded_regex_and_json_transformations_are_available() {
         plan(

@@ -1233,12 +1233,7 @@ fn edit_action(ui: &mut egui::Ui, action: &mut Action, depth: usize) {
         }
         Action::Pause { reason } => text_field(ui, "Instruction for manual intervention", reason),
         Action::Script { source } => {
-            ui.add(
-                egui::TextEdit::multiline(source)
-                    .code_editor()
-                    .desired_rows(10)
-                    .desired_width(250.),
-            );
+            super::code_editor::show(ui, source, 10);
         }
         Action::SaveResult {
             variable,

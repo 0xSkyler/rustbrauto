@@ -42,7 +42,7 @@ The recorded cargo-audit run reports **zero known vulnerability findings** and s
 | zvariant | RUSTSEC-2026-0370 | Locked Linux dependency, not Windows reachable. |
 | zvariant_derive | RUSTSEC-2026-0372 | Locked Linux dependency, not Windows reachable. |
 
-The Windows dependency inventory and license texts cover 366 resolved packages. License declarations are checked for missing or incompatible declarations during packaging. MPL-covered dependencies include upstream source-archive links. This is a documented license review rather than a legal certification. Recheck the graph on every release.
+The Windows dependency inventory and license texts cover 366 resolved packages. License declarations are checked for missing or incompatible declarations during packaging. MPL-covered dependencies include upstream source-archive links. The WebView2 static loader was hash-matched to Microsoft.Web.WebView2 SDK 1.0.3800.47; its Microsoft license and third-party notices accompany the Rust binding notices. This is a documented license review rather than a legal certification. Recheck the graph on every release.
 
 Legacy imap 2.4.1 is vendored with nom's unused lexical floating-point feature disabled. That removes lexical-core 0.7.6 and RUSTSEC-2023-0086. imap-proto already disables that feature and remains an upstream dependency. Its future-compiler warning remains visible. No security advisory is ignored or suppressed. Replace the legacy IMAP adapter after a maintained alternative passes equivalent protocol/TLS tests.
 
