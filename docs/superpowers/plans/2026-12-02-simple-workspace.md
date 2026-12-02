@@ -61,15 +61,16 @@
 
 **Files:** `Cargo.toml`, `Cargo.lock`, `packaging/windows.nsi`, `.github/workflows/ci.yml`, `docs/USER-GUIDE.md`, `docs/RELEASE-NOTES.md`, `PROGRESS.md`, `docs/CHECKPOINT.md`, release evidence.
 
-- [ ] Version the update as 0.1.0-alpha.2 and update the matching tag publication guard/installer metadata.
-- [ ] Run format, strict Clippy, all application and binding tests, audit, native compatibility/profile tests and optimized build.
-- [ ] Test the exact optimized binary, package startup/install/uninstall, checksums and native simplified flows.
-- [ ] Publish via the Windows release pipeline; download and verify its actual public assets.
-- [ ] Record measured results and limitations, commit changes and deliver links to the simpler application.
+- [x] Version the update as 0.1.0-alpha.2 and update the matching tag publication guard/installer metadata.
+- [x] Run format, strict Clippy, all application and binding tests, audit, native compatibility/profile tests and optimized build.
+- [x] Test the exact optimized binary, package startup/install/uninstall, checksums and native simplified flows.
+- [x] Publish via the Windows release pipeline; download and verify its actual public assets.
+- [x] Record measured results and limitations, commit changes and deliver links to the simpler application.
 
 ## Decisions and progress
 
 - Baseline: commit 3b4ccf8, clean development branch. Actual v0.1.0-alpha.1 Home, builder and browser inspected in an isolated workspace; the flat 15-section navigation, 32-action initial library and always-visible technical controls confirm the user's complexity report.
 - Work in the existing dedicated development checkout; no user changes are present. Existing repository and release authorization covers ordinary implementation, commits and publication.
 
-- Review correction: restored explicit New workflow entry points with fresh IDs and save/discard handling. Recording resumes reconcile changed pages through the existing protected-URL sanitizer; no protected path material is retained. Permission hints compare policy-canonical origins to preserve valid trailing-slash/default-port requests. Three new regression tests passed and the follow-up read-only review found all four findings resolved. Final binary/native/packaging and publication checks remain the release gate.
+- Review correction: restored explicit New workflow entry points with fresh IDs and save/discard handling. Recording resumes reconcile changed pages through the existing protected-URL sanitizer; no protected path material is retained. Permission hints compare policy-canonical origins to preserve valid trailing-slash/default-port requests. Three new regression tests passed and the follow-up read-only review found all four findings resolved.
+- Delivered: a35451d / v0.1.0-alpha.2, successful branch/tag CI 46911450896/46911451043, five public asset digests verified, downloaded EXE four-session/160-step plus 60-second test and actual ZIP/install/uninstall checks passed. See docs/DELIVERY-v0.1.0-alpha.2.md and docs/evidence/alpha2-published-*.json. Source remains tagged at a35451d; later delivery documentation does not move it.

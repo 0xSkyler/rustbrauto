@@ -1,0 +1,38 @@
+{
+  "passed": true,
+  "checked_at": "2026-12-02T21:23:18.7218073+06:00",
+  "release_url": "https://github.com/0xSkyler/rustbrauto/releases/tag/v0.1.0-alpha.2",
+  "assets": [
+    {
+      "name": "RustBrAuto.exe",
+      "bytes": 24801792,
+      "sha256": "7a620a422fabee7726841935b24b42df430c065a91adec39d236895859521eef",
+      "github_digest_match": true
+    },
+    {
+      "name": "RustBrAuto-Windows-x64-Portable.zip",
+      "bytes": 12393388,
+      "sha256": "2ab63b468113130d7ba9bc70ba702c47ecd9f1c6dade937409d0894e0b491661",
+      "github_digest_match": true
+    },
+    {
+      "name": "RustBrAuto-Windows-x64-Setup.exe",
+      "bytes": 9269358,
+      "sha256": "5203be1605ebb46869187d9eef885807fad8dcabeb602f80e9007fd3855e60f9",
+      "github_digest_match": true
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 285,
+      "sha256": "b8e707c8251efdc9303c33d4433f6c85e1e90ac0017a2f78d63d163f4f6ca380",
+      "github_digest_match": true
+    },
+    {
+      "name": "package-test.json",
+      "bytes": 234,
+      "sha256": "7154471a05dd969c9d5d0a735f6e932c1aa8fb3f253628d4df3de4fd39cf5373",
+      "github_digest_match": true
+    }
+  ],
+  "manifest_payloads": 3
+}

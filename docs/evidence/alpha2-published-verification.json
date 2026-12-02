@@ -1,0 +1,130 @@
+{
+  "version": "0.1.0-alpha.2",
+  "verified_at": "2026-12-02T21:26:09.0884036+06:00",
+  "release_url": "https://github.com/0xSkyler/rustbrauto/releases/tag/v0.1.0-alpha.2",
+  "released_source_commit": "a35451df6f9233a6f3d2be17f2d4077a2dd90b82",
+  "annotated_tag_object": "25b7037eb29c3c2e20b6283e93041a7c1d5bf99f",
+  "application_tests": 84,
+  "binding_tests": 23,
+  "strict_format_lint": true,
+  "known_vulnerabilities": 0,
+  "maintenance_advisories": 7,
+  "license_packages": 366,
+  "ci_runs": [
+    {
+      "id": 46911451043,
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "a35451df6f9233a6f3d2be17f2d4077a2dd90b82",
+      "branch": "v0.1.0-alpha.2",
+      "url": "https://github.com/0xSkyler/rustbrauto/actions/runs/46911451043",
+      "created": "2026-12-02T15:11:00Z",
+      "completed": "2026-12-02T15:22:28Z"
+    },
+    {
+      "id": 46911450896,
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "a35451df6f9233a6f3d2be17f2d4077a2dd90b82",
+      "branch": "develop/native-platform",
+      "url": "https://github.com/0xSkyler/rustbrauto/actions/runs/46911450896",
+      "created": "2026-12-02T15:11:00Z",
+      "completed": "2026-12-02T15:19:13Z"
+    }
+  ],
+  "downloads": {
+    "passed": true,
+    "checked_at": "2026-12-02T21:23:18.7218073+06:00",
+    "release_url": "https://github.com/0xSkyler/rustbrauto/releases/tag/v0.1.0-alpha.2",
+    "assets": [
+      {
+        "name": "RustBrAuto.exe",
+        "bytes": 24801792,
+        "sha256": "7a620a422fabee7726841935b24b42df430c065a91adec39d236895859521eef",
+        "github_digest_match": true
+      },
+      {
+        "name": "RustBrAuto-Windows-x64-Portable.zip",
+        "bytes": 12393388,
+        "sha256": "2ab63b468113130d7ba9bc70ba702c47ecd9f1c6dade937409d0894e0b491661",
+        "github_digest_match": true
+      },
+      {
+        "name": "RustBrAuto-Windows-x64-Setup.exe",
+        "bytes": 9269358,
+        "sha256": "5203be1605ebb46869187d9eef885807fad8dcabeb602f80e9007fd3855e60f9",
+        "github_digest_match": true
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "bytes": 285,
+        "sha256": "b8e707c8251efdc9303c33d4433f6c85e1e90ac0017a2f78d63d163f4f6ca380",
+        "github_digest_match": true
+      },
+      {
+        "name": "package-test.json",
+        "bytes": 234,
+        "sha256": "7154471a05dd969c9d5d0a735f6e932c1aa8fb3f253628d4df3de4fd39cf5373",
+        "github_digest_match": true
+      }
+    ],
+    "manifest_payloads": 3
+  },
+  "downloaded_native": {
+    "app_and_browser_memory_bytes": 2040532992,
+    "cpu_percent_one_core_units": 5.265466690063477,
+    "credential_restart_check": true,
+    "elapsed_ms": 68624,
+    "mean_cpu_percent_one_core_units": 12.912313904255695,
+    "passed": true,
+    "peak_cpu_percent_one_core_units": 98.55622100830078,
+    "peak_memory_bytes": 2131697664,
+    "process_count": 25,
+    "registration_submissions": 4,
+    "resource_samples": 28,
+    "scoped_email_verification": true,
+    "screenshot_bytes": 49106,
+    "sessions": 4,
+    "soak_navigation_rounds": 11,
+    "soak_seconds": 60,
+    "steps_completed": 160,
+    "webview2": "158.0.4370.45",
+    "workflow_persistence": true
+  },
+  "downloaded_binary": {
+    "soak_seconds": 60,
+    "started_utc": "2026-12-02T15:23:33.7328709Z",
+    "sessions": 4,
+    "binary_sha256": "7a620a422fabee7726841935b24b42df430c065a91adec39d236895859521eef"
+  },
+  "downloaded_package": {
+    "passed": true,
+    "binary_sha256": "7a620a422fabee7726841935b24b42df430c065a91adec39d236895859521eef",
+    "portable_equals_standalone": true,
+    "installer_signature": "NotSigned",
+    "runtime_bootstrapper_signature": "Valid",
+    "runtime_bootstrapper_signer": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+    "installation_registration_removed": true,
+    "package_checks": {
+      "passed": true,
+      "x64_pe": true,
+      "sha256_assets": 3,
+      "portable_startup": true,
+      "installer": true,
+      "installed_startup": true,
+      "uninstall_preserves_unknown_files": true,
+      "application_signature": "NotSigned"
+    },
+    "verification_wrapper_note": "The first wrapper incorrectly compared an unset LASTEXITCODE after the successful PowerShell package script. The package report and all startup/uninstall/hash/signature assertions were then checked directly."
+  },
+  "native_ui_evidence": "alpha2-local-ui.json",
+  "native_ui_binary_sha256": "3739a243cfc114215c5022717fde405ada88acc684a36f85dbc2b35ec9946f47",
+  "host": {
+    "os": "Microsoft Windows 10 Pro",
+    "os_version": "10.0.19045",
+    "cpu": "AMD Ryzen 5 5500U with Radeon Graphics         ",
+    "logical_processors": 12,
+    "visible_ram_bytes": 33649389568
+  },
+  "full_production_specification_complete": false
+}

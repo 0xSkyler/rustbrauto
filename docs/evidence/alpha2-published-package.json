@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "binary_sha256": "7a620a422fabee7726841935b24b42df430c065a91adec39d236895859521eef",
+  "portable_equals_standalone": true,
+  "installer_signature": "NotSigned",
+  "runtime_bootstrapper_signature": "Valid",
+  "runtime_bootstrapper_signer": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+  "installation_registration_removed": true,
+  "package_checks": {
+    "passed": true,
+    "x64_pe": true,
+    "sha256_assets": 3,
+    "portable_startup": true,
+    "installer": true,
+    "installed_startup": true,
+    "uninstall_preserves_unknown_files": true,
+    "application_signature": "NotSigned"
+  },
+  "verification_wrapper_note": "The first wrapper incorrectly compared an unset LASTEXITCODE after the successful PowerShell package script. The package report and all startup/uninstall/hash/signature assertions were then checked directly."
+}

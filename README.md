@@ -6,7 +6,7 @@ RustBrAuto is a native Rust browser automation workspace for Windows 10/11 x64. 
 
 [Releases](https://github.com/0xSkyler/rustbrauto/releases) · [User guide](docs/USER-GUIDE.md) · [Architecture](docs/ARCHITECTURE.md) · [Progress tracker](PROGRESS.md) · [Security](docs/SECURITY.md)
 
-[Earlier alpha.1 verification and measured results](docs/DELIVERY-v0.1.0-alpha.1.md)
+[Download the verified simpler workspace](https://github.com/0xSkyler/rustbrauto/releases/tag/v0.1.0-alpha.2) · [Alpha.2 verification and measured results](docs/DELIVERY-v0.1.0-alpha.2.md) · [Earlier alpha.1 report](docs/DELIVERY-v0.1.0-alpha.1.md)
 
 ## Getting started
 
