@@ -42,7 +42,7 @@ rand = { version = "0.10.4", default-features = false, features = ["sys_rng"] }
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
 rusqlite = { version = "0.43.0", features = ["bundled", "backup"] }
 secrecy = "0.10.3"
-scraper = "0.24"
+scraper = "0.29"
 
 [profile.release]
 lto = "thin"
