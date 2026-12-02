@@ -6,6 +6,8 @@ RustBrAuto is a native Rust browser automation workspace for Windows 10/11 x64. 
 
 [Releases](https://github.com/0xSkyler/rustbrauto/releases) · [User guide](docs/USER-GUIDE.md) · [Architecture](docs/ARCHITECTURE.md) · [Progress tracker](PROGRESS.md) · [Security](docs/SECURITY.md)
 
+[Verified Windows prerelease v0.1.0-alpha.1](https://github.com/0xSkyler/rustbrauto/releases/tag/v0.1.0-alpha.1) · [Delivery report and measured results](docs/DELIVERY-v0.1.0-alpha.1.md)
+
 ## Run on Windows
 
 Download the installer or portable ZIP from Releases and verify it against SHA256SUMS.txt with PowerShell `Get-FileHash -Algorithm SHA256`. The installer installs for the current Windows user. Extract the portable ZIP into a writable private directory and run RustBrAuto.exe; portable data stays in its adjacent `data` directory. A standalone EXE uses `%LOCALAPPDATA%\RustBrAuto`.

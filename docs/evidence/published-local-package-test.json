@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "x64_pe": true,
+  "sha256_assets": 3,
+  "portable_startup": true,
+  "installer": true,
+  "installed_startup": true,
+  "uninstall_preserves_unknown_files": true,
+  "application_signature": "NotSigned"
+}

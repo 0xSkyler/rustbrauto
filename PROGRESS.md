@@ -2,7 +2,7 @@
 
 Updated: 2026-12-02 (Asia/Dhaka). Continued the original native Rust implementation; no restart.
 
-**The full production specification is not complete.** A functional development release is being built and verified. Missing features and unverified environments are recorded in docs/LIMITATIONS.md. Do not relabel the alpha as production-ready.
+**The full production specification is not complete.** The functional Windows development prerelease v0.1.0-alpha.1 is published and its actual downloads are verified. Missing features and unverified environments are recorded in docs/LIMITATIONS.md. Do not relabel the alpha as production-ready.
 
 | Phase | Current result | Evidence / remaining gate |
 | --- | --- | --- |
@@ -20,10 +20,10 @@ Updated: 2026-12-02 (Asia/Dhaka). Continued the original native Rust implementat
 | 12 Scheduling | Implemented while app is open | Pinned revision queue, priority, intervals, deduplication, interrupted review; Windows service/unattended writes open |
 | 13 UI refinement | Native interaction review passed for key flows | Theme, accessible controls, builder/browser/recorder, restored keyboard focus, script completion/validation/stale-plan safeguards; wider audit open |
 | 14 Security audit | Internal review recorded | Zero known vulnerability findings; seven maintenance warnings, 366-package license/text inventory; no external certification |
-| 15 Automated testing | 79 application + 23 binding tests passed | Full fmt/strict Clippy/audit; optimized 160-step regression and corrected fifteen-minute run passed; final artifact stability run running |
+| 15 Automated testing | 79 application + 23 binding tests passed | Full fmt/strict Clippy/audit; final candidate passed native UI, 160-step/four-session plus fifteen-minute stability run |
 | 16 Windows compilation | Genuine optimized x64 EXE compiled and exercised | Static CRT/Direct3D; self-check, real editor controls and safe shutdown passed on final candidate |
-| 17 Packaging and GitHub release | In progress | NSIS/portable/scripts/checksums/CI implemented; assets not yet published/verified |
-| 18 Final verification | Open | Final artifact checks, GitHub CI/downloads, measured soak report and remaining limitations |
+| 17 Packaging and GitHub release | Verified development prerelease published | v0.1.0-alpha.1 / a096b0f; genuine EXE, portable ZIP, installer, SHA256SUMS and package report uploaded and downloaded |
+| 18 Final verification | Alpha artifacts verified; production gates open | Tagged CI, five downloaded digests, native downloaded EXE workflow, portable/install/uninstall, exact-candidate soak and explicit limitations recorded |
 
 ## Accepted continuation requirements
 
@@ -54,5 +54,7 @@ Updated: 2026-12-02 (Asia/Dhaka). Continued the original native Rust implementat
 - GitHub Windows CI runs 46804900003 and 46808903022 passed all their Windows gates, including native debug tests, optimized build, package startup and safe uninstall. The binding/security fix and new optimized four-session gate require another CI run before publication.
 - License declarations/texts collected for 366 Windows packages, including Microsoft SDK loader license/notices matched against the official SDK binary. Microsoft WebView2 bootstrapper Authenticode signature verified as Valid / Microsoft Corporation.
 - Native keyboard-focus return is now an explicit compatibility gate. Final editor UI checks passed for typing, Ctrl+Space, completion insertion, validation, stale-plan invalidation, safe line/column errors and clean close. New tabs do not steal native keyboard focus.
+- Final candidate SHA256 0340c984771b801957586423483b127927db8ad9ff3fd16c6a012c6855d28363 passed its own 900-second run: 160 steps, four submissions, 179 navigation rounds, peak sampled app/browser memory 2.09 GiB. Windows branch CI 46813937891 and tagged release run 46815521679 passed. This remains a development prerelease with the product gaps above.
+- Actual release https://github.com/0xSkyler/rustbrauto/releases/tag/v0.1.0-alpha.1 exists. All five downloads match GitHub digests; the three payloads match SHA256SUMS. The downloaded EXE (SHA256 6f33d39fd2814efcea3c2d5f296872c1d615600e6dc3e97bd3f92bd01498c4ac) completed 160 steps/four submissions in 9,146 ms. Downloaded portable/installer startup, install and safe uninstall passed; portable EXE equals standalone byte for byte.
 
 See docs/CHECKPOINT.md for the exact continuation point, docs/VERIFICATION.md for measured evidence and docs/SECURITY.md for security findings. Original requirements remain the product contract; partial coverage is explicitly identified rather than represented as complete.

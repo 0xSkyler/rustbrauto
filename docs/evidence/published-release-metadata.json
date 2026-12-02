@@ -1,0 +1,45 @@
+{
+  "id": 465850529,
+  "url": "https://github.com/0xSkyler/rustbrauto/releases/tag/v0.1.0-alpha.1",
+  "tag": "v0.1.0-alpha.1",
+  "prerelease": true,
+  "published_at": "2026-12-02T05:20:03Z",
+  "source_commit": "a096b0f64c7e9116d9973bc44a1de80815e9c45c",
+  "assets": [
+    {
+      "name": "package-test.json",
+      "size": 234,
+      "state": "uploaded",
+      "browser_download_url": "https://github.com/0xSkyler/rustbrauto/releases/download/v0.1.0-alpha.1/package-test.json",
+      "digest": "sha256:7154471a05dd969c9d5d0a735f6e932c1aa8fb3f253628d4df3de4fd39cf5373"
+    },
+    {
+      "name": "RustBrAuto-Windows-x64-Portable.zip",
+      "size": 12330850,
+      "state": "uploaded",
+      "browser_download_url": "https://github.com/0xSkyler/rustbrauto/releases/download/v0.1.0-alpha.1/RustBrAuto-Windows-x64-Portable.zip",
+      "digest": "sha256:cb746b9bacea114c8b9d09209c9d5ed18f84ee4280b55a3353659f5bcda4fe54"
+    },
+    {
+      "name": "RustBrAuto-Windows-x64-Setup.exe",
+      "size": 9238972,
+      "state": "uploaded",
+      "browser_download_url": "https://github.com/0xSkyler/rustbrauto/releases/download/v0.1.0-alpha.1/RustBrAuto-Windows-x64-Setup.exe",
+      "digest": "sha256:e1ba9102c630f438f94da63231f855f7ba7d2106fd7792da89444c350e84f27c"
+    },
+    {
+      "name": "RustBrAuto.exe",
+      "size": 24611328,
+      "state": "uploaded",
+      "browser_download_url": "https://github.com/0xSkyler/rustbrauto/releases/download/v0.1.0-alpha.1/RustBrAuto.exe",
+      "digest": "sha256:6f33d39fd2814efcea3c2d5f296872c1d615600e6dc3e97bd3f92bd01498c4ac"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "size": 285,
+      "state": "uploaded",
+      "browser_download_url": "https://github.com/0xSkyler/rustbrauto/releases/download/v0.1.0-alpha.1/SHA256SUMS.txt",
+      "digest": "sha256:56e7698e354973967451a747596525f803b43620295724bb0d076af0047d8010"
+    }
+  ]
+}

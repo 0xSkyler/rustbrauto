@@ -24,12 +24,12 @@ Windows 10 Pro x64, build 19045; AMD Ryzen 5 5500U, 6 cores / 12 logical process
 
 A subsequent two-session run completed 80 total steps in 7,066 ms, including XPath fallback, attached/hidden waits, real upload selection, double-click, hover, dropdown, checkbox, keyboard input, tab create/switch/close, opaque field masking, native screenshots and authorized downloads with verified content. The run found and fixed a Win32/verbatim path comparison mismatch in download validation; canonical file checks retain the exact selected destination requirement.
 
-## Final gates in progress
+## Final release gates
 
-- Refreshed fmt/Clippy/79 tests and executable self-check passed. Final artifact native stability run remains pending.
-- Fifteen-minute, four-session navigation/stability run. Report must state the exact tested binary/hash and workload; it does not certify continuous production operation.
-- ZIP/installer/checksum generation, extracted/installed executable startup, safe uninstall and verified asset download.
-- GitHub Windows CI and verified GitHub Release publication.
+- Refreshed fmt/Clippy/79 application tests, 23 binding tests and executable self-check passed.
+- Final candidate's fifteen-minute/four-session run passed; exact hash/workload/resources are recorded below.
+- Local ZIP/installer/checksum generation, extracted/installed startup and safe uninstall passed.
+- Windows branch/tag CI, publication and actual downloaded asset verification passed; details below.
 
 No live personal/provider sign-in, live Ollama model, 100-browser run, Windows 11 consumer-device test or external security audit is claimed.
 
@@ -51,4 +51,20 @@ The first current four-session optimized run stopped advancing before its timed 
 
 The binding's patched COM-aware, finite wait passed 23 library tests, including timeout/disconnection and cross-thread results, and strict library Clippy. Tabs reuse their own profile's environment; SmartScreen-disabling wry default arguments are overridden. The actual four native browser process command lines were checked: each used an isolated test profile and none contained that disabling flag. CI now runs the optimized four-session test with an independent deadline in addition to the debug gates.
 
-The corrected optimized binary (SHA256 4624ed77f95818ba141a8b4c59957b617382be2df1ec24f4d98289bd43921497) completed 160 steps/four submissions, followed by 900 seconds and 179 navigation rounds. Total elapsed: 909,520 ms; 398 resource samples; peak app-plus-browser working set: 2,260,430,848 bytes (2.11 GiB), 25 processes; mean CPU: 8.28% in one-core units (about 0.69% of this 12-logical-processor machine), including startup. This is a controlled local navigation workload, not a general or continuous-operation benchmark. The final UI-only corrections are undergoing their own exact-binary run, recorded separately before publication.
+The corrected optimized binary (SHA256 4624ed77f95818ba141a8b4c59957b617382be2df1ec24f4d98289bd43921497) completed 160 steps/four submissions, followed by 900 seconds and 179 navigation rounds. Total elapsed: 909,520 ms; 398 resource samples; peak app-plus-browser working set: 2,260,430,848 bytes (2.11 GiB), 25 processes; mean CPU: 8.28% in one-core units (about 0.69% of this 12-logical-processor machine), including startup. This is a controlled local navigation workload, not a general or continuous-operation benchmark. Subsequent final-candidate verification is recorded below.
+
+## Final local candidate
+
+SHA256 0340c984771b801957586423483b127927db8ad9ff3fd16c6a012c6855d28363, matching the tested source in release commit a096b0f. The final executable passed its real Windows storage/vault/script self-check, native editor verification, 160 workflow steps/four submissions and a 900-second/179-navigation-round run. Total elapsed: 911,021 ms; 401 samples; peak app-plus-browser working set: 2,246,529,024 bytes (2.09 GiB), 25 processes. Mean sampled CPU was 24.64% in one-core units, about 2.05% of this 12-logical-processor machine. Startup and overlapping development activity were included; this is a measured controlled workload, not a general performance guarantee. Reports and tested hash are in evidence/final-candidate-soak.*.
+
+The final native process argument check found four independent browser processes and zero SmartScreen/TLS/web-security disabling arguments. The local final EXE/ZIP/NSIS package passed all three SHA checks, x64 PE validation, portable startup, installation, installed startup, registration cleanup and uninstall preservation of user-created files. Its application signature is NotSigned. License collection verified 366 Windows packages, including SDK notices. See evidence/local-final-package-test.json.
+
+[Windows branch CI 46813937891](https://github.com/0xSkyler/rustbrauto/actions/runs/46813937891) passed all gates at a096b0f, including the added binding tests, native focus return and optimized four-session regression. Tag v0.1.0-alpha.1 points to that exact commit. [Tagged release CI 46815521679](https://github.com/0xSkyler/rustbrauto/actions/runs/46815521679) passed its Windows and publication jobs.
+
+## Actual published artifacts
+
+[Release v0.1.0-alpha.1](https://github.com/0xSkyler/rustbrauto/releases/tag/v0.1.0-alpha.1) is public, marked prerelease and contains all required assets. All five files were downloaded and matched GitHub's reported sizes/SHA-256 digests. All three payloads matched the published SHA256SUMS manifest. Metadata and verification are retained in evidence/published-*.
+
+The published EXE SHA256 is 6f33d39fd2814efcea3c2d5f296872c1d615600e6dc3e97bd3f92bd01498c4ac. That actual downloaded binary completed 160 steps across four isolated sessions, with four registration submissions, scoped mock-email verification, encrypted credentials, login, post-registration browser actions, screenshots/downloads and persistence. Elapsed: 9,146 ms. Four short-run samples observed peak app/browser working set 2,249,162,752 bytes and 25 processes; these startup/run samples are not steady-state benchmarks. The longer stability result above refers to the local candidate from the same source, with its own explicitly recorded hash.
+
+The actual downloaded ZIP and installer passed x64 PE/hash validation, portable startup, installation, installed startup/script/vault self-check, registration cleanup and safe uninstall. An unknown user-created file survived uninstall. The extracted portable EXE matched the standalone EXE byte for byte. EXE/installer are NotSigned; no application signature is claimed. See DELIVERY-v0.1.0-alpha.1.md for inventory, asset links, measurements and remaining product gaps.
