@@ -1,0 +1,140 @@
+{
+  "verified_at": "2026-12-02T12:46:41.5625043+06:00",
+  "timezone": "Asia/Dhaka",
+  "readiness": "Verified Windows alpha; full production requirements remain incomplete",
+  "release": "https://github.com/0xSkyler/rustbrauto/releases/tag/v0.1.0-alpha.1",
+  "source_commit": "a096b0f64c7e9116d9973bc44a1de80815e9c45c",
+  "local_head": "9cea9f9bda4eef859d54e77ee10098d092e9028d",
+  "downloaded_assets": [
+    {
+      "name": "RustBrAuto.exe",
+      "bytes": 24611328,
+      "sha256": "6f33d39fd2814efcea3c2d5f296872c1d615600e6dc3e97bd3f92bd01498c4ac",
+      "github_digest_matches": true
+    },
+    {
+      "name": "RustBrAuto-Windows-x64-Portable.zip",
+      "bytes": 12330850,
+      "sha256": "cb746b9bacea114c8b9d09209c9d5ed18f84ee4280b55a3353659f5bcda4fe54",
+      "github_digest_matches": true
+    },
+    {
+      "name": "RustBrAuto-Windows-x64-Setup.exe",
+      "bytes": 9238972,
+      "sha256": "e1ba9102c630f438f94da63231f855f7ba7d2106fd7792da89444c350e84f27c",
+      "github_digest_matches": true
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 285,
+      "sha256": "56e7698e354973967451a747596525f803b43620295724bb0d076af0047d8010",
+      "github_digest_matches": true
+    },
+    {
+      "name": "package-test.json",
+      "bytes": 234,
+      "sha256": "7154471a05dd969c9d5d0a735f6e932c1aa8fb3f253628d4df3de4fd39cf5373",
+      "github_digest_matches": true
+    }
+  ],
+  "checksum_manifest_payloads": 3,
+  "published_source_ci": {
+    "run_id": 46815521679,
+    "url": "https://github.com/0xSkyler/rustbrauto/actions/runs/46815521679",
+    "source_commit": "a096b0f64c7e9116d9973bc44a1de80815e9c45c",
+    "jobs": [
+      {
+        "name": "windows",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "publish",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "fresh_local_quality": {
+    "format": "passed",
+    "strict_all_target_clippy": "passed",
+    "workspace_tests_passed": 79,
+    "workspace_tests_failed": 0,
+    "binding_tests_passed": 23,
+    "binding_tests_failed": 0,
+    "cargo_audit_known_vulnerabilities": 0,
+    "cargo_audit_unmaintained_advisories": 7,
+    "future_compatibility_warning": "imap-proto 0.10.2",
+    "release_build": "passed",
+    "release_target": "x86_64-pc-windows-msvc",
+    "release_static_crt": true,
+    "native_ui_browser_focus_resize_shutdown": "passed",
+    "cookie_local_storage_isolation_and_profile_restore": "passed"
+  },
+  "downloaded_executable_sha256": "6f33d39fd2814efcea3c2d5f296872c1d615600e6dc3e97bd3f92bd01498c4ac",
+  "downloaded_executable_native_run": {
+    "app_and_browser_memory_bytes": 2175881216,
+    "cpu_percent_one_core_units": 0.7832897901535034,
+    "credential_restart_check": true,
+    "elapsed_ms": 310484,
+    "mean_cpu_percent_one_core_units": 8.313332488361567,
+    "passed": true,
+    "peak_cpu_percent_one_core_units": 147.65625,
+    "peak_memory_bytes": 2251034624,
+    "process_count": 25,
+    "registration_submissions": 4,
+    "resource_samples": 141,
+    "scoped_email_verification": true,
+    "screenshot_bytes": 55242,
+    "sessions": 4,
+    "soak_navigation_rounds": 59,
+    "soak_seconds": 300,
+    "steps_completed": 160,
+    "webview2": "158.0.4370.45",
+    "workflow_persistence": true
+  },
+  "package_checks": {
+    "passed": true,
+    "x64_pe": true,
+    "sha256_assets": 3,
+    "portable_startup": true,
+    "installer": true,
+    "installed_startup": true,
+    "uninstall_preserves_unknown_files": true,
+    "application_signature": "NotSigned"
+  },
+  "portable_matches_standalone": true,
+  "browser_arguments": {
+    "checked_utc": "2026-12-02T06:44:19.6381416Z",
+    "browser_roots": 4,
+    "webview2_processes": 24,
+    "smart_screen_tls_web_security_disabling_arguments": 0,
+    "isolated_test_workspace": true,
+    "initial_probe": "The first read-only sample used native-four-session-data, but PowerShell created native-four-session.-data; matching the exact verification root corrected the sampling path."
+  },
+  "signatures": [
+    {
+      "file": "RustBrAuto.exe",
+      "status": "NotSigned",
+      "signer": null
+    },
+    {
+      "file": "RustBrAuto-Windows-x64-Setup.exe",
+      "status": "NotSigned",
+      "signer": null
+    },
+    {
+      "file": "MicrosoftEdgeWebview2Setup.exe",
+      "status": "Valid",
+      "signer": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US"
+    }
+  ],
+  "limitations": [
+    "Live Gmail, Outlook, Yahoo and IMAP sign-ins remain uncertified",
+    "A live Ollama model was not tested",
+    "Windows 11 consumer devices and clean-machine runtime installation remain unverified",
+    "100 concurrently rendered browsers and sustained production or 24/7 operation remain unverified",
+    "Application and installer are unsigned",
+    "Remaining product gaps in docs/LIMITATIONS.md still apply"
+  ]
+}

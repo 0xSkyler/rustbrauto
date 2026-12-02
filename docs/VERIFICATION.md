@@ -2,6 +2,8 @@
 
 Evidence is recorded from actual commands and native runs on 2026-12-02. This file is updated after final packaging/CI; pending checks are not successes.
 
+The fresh requested release check is recorded in [REVERIFICATION-2026-12-02.md](REVERIFICATION-2026-12-02.md): newly downloaded public artifacts, the complete local quality/build checks, profile and package checks, and a successful 300-second/four-session run of the exact public EXE. This supplements the earlier measurements below without replacing their tested-binary identities.
+
 ## Environment
 
 Windows 10 Pro x64, build 19045; AMD Ryzen 5 5500U, 6 cores / 12 logical processors; 33,649,389,568 bytes visible RAM; WebView2 158.0.4370.45; Rust 1.100.1, MSVC x64, Windows SDK 10.0.22621.0. This matches the processor class requested by the user.
@@ -37,7 +39,7 @@ No live personal/provider sign-in, live Ollama model, 100-browser run, Windows 1
 
 The first GitHub Windows run passed formatting, lint, unit/protocol tests and the security audit, then reported OpenGL 1.1 and failed the native UI gate. The UI renderer now uses eframe/wgpu with the explicitly enabled Direct3D 12 backend and low-power adapter preference. WebView2 integration and all Rust UI/modules are preserved. Native coexistence, isolated-profile persistence and the expanded 80-step/two-session control workflow passed on the development host with this renderer. The local two-session Direct3D test completed in 6,371 ms; peak sampled app-plus-browser working set was 1,421,606,912 bytes across 13 processes, from three startup/run samples. These are not steady-state benchmarks.
 
-[Windows CI run 46804900003](https://github.com/0xSkyler/rustbrauto/actions/runs/46804900003) passed all Windows gates at commit 72835d7: formatting, strict Clippy, 75 then-current tests, audit, native compatibility/profile/concurrent workflow tests, optimized executable startup, package generation and ZIP/installed startup/safe uninstall. The publish job was correctly skipped because the push had no version tag. The subsequent editor/security changes require their own CI verification before publication.
+[Windows CI run 46804900003](https://github.com/0xSkyler/rustbrauto/actions/runs/46804900003) passed all Windows gates at commit 72835d7: formatting, strict Clippy, 75 then-current tests, audit, native compatibility/profile/concurrent workflow tests, optimized executable startup, package generation and ZIP/installed startup/safe uninstall. The publish job was correctly skipped because the push had no version tag. The subsequent editor/security changes passed their own branch and tagged CI verification before publication, recorded below.
 
 The native timing test also found a read-only DOM callback arriving during navigation. Stale observations are discarded and re-observed under the current native context with the original timeout. Writes still require uncertain-outcome review. A separate failing regression test proved action IDs could reset across runs; process-wide monotonic IDs now prevent an old callback from completing a new run and reserve low IDs for UI observations.
 
