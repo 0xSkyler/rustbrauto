@@ -20,7 +20,7 @@ wgpu = { version = "27.0.1", default-features = false, features = ["std", "dx12"
 base64 = "0.22"
 getrandom = "0.4"
 regex = "1.13.2"
-rfd = "0.17"
+rfd = "0.18"
 rhai = { version = "1.27.0", features = ["no_module", "serde"] }
 sysinfo = { version = "0.37", default-features = false, features = ["system"] }
 thiserror = "2"
