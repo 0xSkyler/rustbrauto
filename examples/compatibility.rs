@@ -66,7 +66,7 @@ fn main() -> anyhow::Result<()> {
     let ready = Arc::new(AtomicBool::new(false));
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default().with_inner_size([960.0, 640.0]),
-        ..Default::default()
+        ..rustbrauto::ui::native_options()
     };
     eframe::run_native("RustBrAuto compatibility", options, Box::new(move |cc| {
         let on_load = ready.clone();

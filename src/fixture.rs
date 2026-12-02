@@ -308,13 +308,20 @@ impl TestSite {
                             })
                             .is_some_and(|id| store.sessions.contains_key(id));
                         if authenticated {
-                            ("text/html; charset=utf-8","<!doctype html><title>Fixture dashboard</title><h1 id=dashboard>Registration workflow complete</h1><label>Profile picture<input id=picture type=file accept='image/*'></label><button id=finish onclick=\"document.getElementById('result').textContent='Profile updated'\">Save profile</button><p id=result></p>".to_owned())
+                            (
+                                "text/html; charset=utf-8",
+                                include_str!("fixture_dashboard.html").to_owned(),
+                            )
                         } else {
                             status = 401;
                             ("text/plain", "Sign in first".to_owned())
                         }
                     }
                     ("GET", "/health") => ("text/plain", "RustBrAuto test site".to_owned()),
+                    ("GET", "/download") => (
+                        "application/octet-stream",
+                        "RustBrAuto controlled download\n".to_owned(),
+                    ),
                     _ => {
                         status = 404;
                         ("text/plain", "Not found".to_owned())

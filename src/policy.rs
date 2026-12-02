@@ -134,6 +134,12 @@ impl GrantSet {
         &self.revision
     }
 }
+pub fn same_selected_file(actual: &std::path::Path, expected: &std::path::Path) -> bool {
+    match (actual.canonicalize(), expected.canonicalize()) {
+        (Ok(actual), Ok(expected)) => actual == expected,
+        _ => false,
+    }
+}
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Decision {
     Allowed,
@@ -295,6 +301,22 @@ pub fn authorize(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn download_path_checks_accept_native_windows_prefixes_and_reject_other_files() {
+        let directory = std::env::temp_dir().join(format!(
+            "RustBrAuto-path-{}-{}",
+            std::process::id(),
+            crate::fixture::utc_ms()
+        ));
+        std::fs::create_dir_all(&directory).unwrap();
+        let first = directory.join("first.txt");
+        let other = directory.join("other.txt");
+        std::fs::write(&first, b"selected").unwrap();
+        std::fs::write(&other, b"different").unwrap();
+        assert!(same_selected_file(&first, &first.canonicalize().unwrap()));
+        assert!(!same_selected_file(&first, &other));
+        assert!(!same_selected_file(&first, &directory.join("missing.txt")));
+    }
     use crate::workflow::Target;
     #[test]
     fn approval_cannot_be_replayed_for_the_next_attempt() {

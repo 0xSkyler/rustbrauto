@@ -98,6 +98,17 @@ pub struct LaunchOptions {
     pub soak_seconds: u64,
     pub smoke_sessions: usize,
 }
+pub fn native_options() -> eframe::NativeOptions {
+    let mut options = eframe::NativeOptions {
+        renderer: eframe::Renderer::Wgpu,
+        ..Default::default()
+    };
+    if let eframe::egui_wgpu::WgpuSetup::CreateNew(setup) = &mut options.wgpu_options.wgpu_setup {
+        setup.instance_descriptor.backends = wgpu::Backends::DX12;
+        setup.power_preference = wgpu::PowerPreference::LowPower;
+    }
+    options
+}
 pub struct App {
     browser: Browser,
     db: Database,
@@ -518,7 +529,11 @@ impl App {
     }
     fn browser_events(&mut self) -> Result<()> {
         for event in self.browser.drain() {
-            self.runner.event(&event, &self.browser, &self.db)?;
+            if let Err(error) = self.runner.event(&event, &self.browser, &self.db) {
+                self.runner.engine.fail("browser_callback_error");
+                let _ = self.browser.unmask();
+                return Err(error);
+            }
             match event {
                 BrowserEvent::Navigation {
                     tab,
@@ -610,6 +625,7 @@ impl App {
                     result,
                     ..
                 } => {
+                    self.browser.unmask()?;
                     let result = result.map_err(anyhow::Error::msg)?;
                     if let Some(path) = self.service.screenshot_path.take() {
                         use base64::Engine as _;
@@ -620,7 +636,6 @@ impl App {
                         )?;
                         anyhow::ensure!(png.starts_with(b"\x89PNG"), "Invalid screenshot");
                         crate::files::atomic_write(&path, &png)?;
-                        self.browser.current()?.view.evaluate_script("document.querySelectorAll('[data-rba-mask]').forEach(e=>{e.style.filter=e.dataset.rbaMask;delete e.dataset.rbaMask;})")?;
                         self.success("Screenshot saved with form fields masked");
                     }
                 }
@@ -1197,7 +1212,7 @@ impl App {
 }
 
 impl eframe::App for App {
-    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+    fn on_exit(&mut self) {
         self.worker_cancel.store(true, Ordering::SeqCst);
         let result = (|| -> Result<()> {
             if let Some(config) = self

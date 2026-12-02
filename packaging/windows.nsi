@@ -22,10 +22,14 @@ VIAddVersionKey "LegalCopyright" "RustBrAuto contributors"
 !insertmacro MUI_LANGUAGE "English"
 
 Function .onInit
+  SetRegView 64
   ${IfNot} ${RunningX64}
     MessageBox MB_OK|MB_ICONSTOP "RustBrAuto requires 64-bit Windows 10 or Windows 11."
     Abort
   ${EndIf}
+FunctionEnd
+Function un.onInit
+  SetRegView 64
 FunctionEnd
 
 Section "RustBrAuto"

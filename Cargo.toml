@@ -2,7 +2,7 @@
 name = "rustbrauto"
 version = "0.1.0-alpha.1"
 edition = "2024"
-rust-version = "1.92"
+rust-version = "1.100"
 description = "Native Rust browser automation workspace for Windows"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/0xSkyler/rustbrauto"
@@ -10,11 +10,12 @@ repository = "https://github.com/0xSkyler/rustbrauto"
 [dependencies]
 csv = "1.4"
 anyhow = "1"
-eframe = { version = "0.33.3", default-features = false, features = ["glow", "default_fonts", "accesskit"] }
+eframe = { version = "0.33.3", default-features = false, features = ["wgpu", "default_fonts", "accesskit"] }
 raw-window-handle = "0.6"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 wry = { version = "0.58.2", features = ["devtools"] }
+wgpu = { version = "27.0.1", default-features = false, features = ["std", "dx12", "wgsl"] }
 
 base64 = "0.22"
 getrandom = "0.4"
@@ -23,7 +24,6 @@ rfd = "0.17"
 rhai = { version = "1.27.0", features = ["no_module", "serde"] }
 sysinfo = { version = "0.37", default-features = false, features = ["system"] }
 thiserror = "2"
-tiny_http = "0.12"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 url = { version = "2", features = ["serde"] }

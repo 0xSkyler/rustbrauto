@@ -387,6 +387,7 @@ impl Runner {
         self.manual_needed = None;
         self.approval_needed = false;
         let _ = browser.stop();
+        let _ = browser.unmask();
         browser.revoke_download();
         let _ = browser.set_origins(None);
         self.log(
@@ -460,6 +461,10 @@ impl Runner {
                 && self.manual_needed.is_none()
                 && self.mail_review.is_none()
             {
+                if matches!(pending.request.action, Action::Screenshot { .. }) {
+                    let _ = browser.stop();
+                    let _ = browser.unmask();
+                }
                 let outcome = if pending.request.action.is_read_only() {
                     EffectOutcome::NotStarted
                 } else {
@@ -902,12 +907,14 @@ impl Runner {
                         } => file_request_id,
                         _ => unreachable!(),
                     };
+                    let expected = self
+                        .grants
+                        .as_ref()
+                        .and_then(|g| g.file(file_request_id, FilePurpose::Download))
+                        .context("Download grant missing")?;
                     anyhow::ensure!(
                         path.as_deref()
-                            == self
-                                .grants
-                                .as_ref()
-                                .and_then(|g| g.file(file_request_id, FilePurpose::Download)),
+                            .is_some_and(|actual| policy::same_selected_file(actual, expected)),
                         "Download completed at an unexpected path"
                     );
                     self.finish(Ok(ActionResult::Done), db)?;
@@ -922,6 +929,17 @@ impl Runner {
                 result,
             } if *tab == pending.tab && *id == request.attempt_id => {
                 if *epoch != pending.epoch || browser.check_context(*tab, *epoch).is_err() {
+                    if request.action.is_read_only()
+                        && browser.current().is_ok_and(|t| t.id == pending.tab)
+                    {
+                        let epoch = browser.current()?.epoch.load(Ordering::SeqCst);
+                        let pending = self.pending.as_mut().unwrap();
+                        pending.epoch = epoch;
+                        pending.phase = Phase::Wait {
+                            next: Instant::now() + Duration::from_millis(150),
+                        };
+                        return Ok(());
+                    }
                     self.fail_pending(
                         "document_changed_during_action",
                         EffectOutcome::Unknown,
@@ -1049,6 +1067,9 @@ impl Runner {
                 let result = match result {
                     Ok(result) => result,
                     Err(_) => {
+                        if matches!(request.action, Action::Screenshot { .. }) {
+                            let _ = browser.unmask();
+                        }
                         self.fail_pending("browser_protocol_failed", EffectOutcome::Unknown, db)?;
                         return Ok(());
                     }
@@ -1089,6 +1110,7 @@ impl Runner {
                         }
                     }
                     Phase::Capture => {
+                        browser.unmask()?;
                         let file_request_id = match &request.action {
                             Action::Screenshot { file_request_id } => file_request_id,
                             _ => anyhow::bail!("Screenshot request mismatch"),
@@ -1109,7 +1131,6 @@ impl Runner {
                             "Invalid screenshot bytes"
                         );
                         atomic_write(path, &png)?;
-                        browser.current()?.view.evaluate_script("document.querySelectorAll('[data-rba-mask]').forEach(e=>{e.style.filter=e.dataset.rbaMask;delete e.dataset.rbaMask;})")?;
                         self.finish(Ok(ActionResult::Artifact(file_request_id.clone())), db)?;
                     }
                     Phase::UploadObject => {

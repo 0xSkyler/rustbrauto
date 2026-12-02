@@ -176,7 +176,7 @@ fn main() -> Result<()> {
         "RustBrAuto session isolation",
         eframe::NativeOptions {
             viewport: egui::ViewportBuilder::default().with_inner_size([1320., 800.]),
-            ..Default::default()
+            ..rustbrauto::ui::native_options()
         },
         Box::new(move |cc| {
             let site = TestSite::start()?;

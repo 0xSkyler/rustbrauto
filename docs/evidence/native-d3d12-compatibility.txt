@@ -1,0 +1,46 @@
+    Updating crates.io index
+     Locking 10 packages to highest Rust 1.92 compatible versions
+      Adding gpu-allocator v0.27.0
+      Adding ordered-float v5.5.1
+      Adding presser v0.3.1
+      Adding range-alloc v0.1.5
+      Adding windows v0.58.0
+      Adding windows-core v0.58.0
+      Adding windows-implement v0.58.0
+      Adding windows-interface v0.58.0
+      Adding windows-result v0.2.0
+      Adding windows-strings v0.1.0
+ Downloading crates ...
+  Downloaded range-alloc v0.1.5
+  Downloaded gpu-allocator v0.27.0
+  Downloaded presser v0.3.1
+  Downloaded ordered-float v5.5.1
+  Downloaded windows-core v0.58.0
+  Downloaded windows-result v0.2.0
+  Downloaded windows-implement v0.58.0
+  Downloaded windows-strings v0.1.0
+  Downloaded windows-interface v0.58.0
+  Downloaded windows v0.58.0
+   Compiling windows-result v0.2.0
+   Compiling windows-interface v0.58.0
+   Compiling windows-implement v0.58.0
+   Compiling naga v27.0.3
+   Compiling wgpu-hal v27.0.4
+   Compiling presser v0.3.1
+   Compiling ordered-float v5.5.1
+   Compiling range-alloc v0.1.5
+   Compiling wgpu-core v27.0.3
+   Compiling wgpu v27.0.1
+   Compiling windows-strings v0.1.0
+   Compiling windows-core v0.58.0
+   Compiling windows v0.58.0
+   Compiling gpu-allocator v0.27.0
+   Compiling wgpu-core-deps-windows-linux-android v27.0.0
+   Compiling egui-wgpu v0.33.3
+   Compiling eframe v0.33.3
+   Compiling rustbrauto v0.1.0-alpha.1 (E:\CodexBuild\RustBrAuto-20261201\source)
+    Finished `dev` profile [unoptimized] target(s) in 49.28s
+warning: the following packages contain code that will be rejected by a future version of Rust: imap-proto v0.10.2
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running `E:\CodexBuild\RustBrAuto-20261201\target\debug\examples\compatibility.exe`
+PASS: native eframe + embedded WebView2, native DOM callback, resize, shutdown

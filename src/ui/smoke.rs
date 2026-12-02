@@ -17,6 +17,9 @@ pub(super) struct Case {
 
 impl App {
     pub(super) fn setup_smoke(&mut self, count: usize) -> Result<()> {
+        use base64::Engine as _;
+        let png=base64::engine::general_purpose::STANDARD.decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=")?;
+        crate::files::atomic_write(&self.data_dir.join("fixture-upload.png"), &png)?;
         self.session_limits.configured = count;
         self.session_limits.resident = count;
         self.session_limits.concurrency = count;
@@ -171,6 +174,14 @@ impl App {
                 "Invalid native screenshot"
             );
             screenshot_bytes += screenshot.len();
+            let download = crate::files::read_bounded(
+                &self.data_dir.join(format!("download-{}.txt", case.session)),
+                4096,
+            )?;
+            anyhow::ensure!(
+                download == b"RustBrAuto controlled download\n",
+                "Authorized download content changed"
+            );
             let mut account = self
                 .accounts
                 .get(&format!("fixture-{}", case.session))?
@@ -222,6 +233,16 @@ fn drive_case(
             FilePurpose::Screenshot,
             data.join(format!("smoke-{}.png", case.session)),
         )?;
+        grants.approve_file(
+            "fixture-upload",
+            FilePurpose::Upload,
+            data.join("fixture-upload.png"),
+        )?;
+        grants.approve_file(
+            "fixture-download",
+            FilePurpose::Download,
+            data.join(format!("download-{}.txt", case.session)),
+        )?;
         runner.start(
             ValidatedWorkflow::new(case.workflow.clone())?,
             BTreeMap::new(),
@@ -263,6 +284,18 @@ fn drive_case(
 fn fixture_workflow(origin: &str, session: &str, credential: &str) -> Workflow {
     let mut workflow = services::registration_fixture_workflow(origin);
     workflow.id = format!("native-fixture-{session}");
+    workflow.permissions.files.extend([
+        crate::workflow::FilePermissionRequest {
+            id: "fixture-upload".into(),
+            purpose: FilePurpose::Upload,
+            suggested_name: "fixture-upload.png".into(),
+        },
+        crate::workflow::FilePermissionRequest {
+            id: "fixture-download".into(),
+            purpose: FilePurpose::Download,
+            suggested_name: "fixture-result.txt".into(),
+        },
+    ]);
     let mut steps = Vec::new();
     for mut step in workflow.steps {
         if let Action::Fill {
@@ -300,6 +333,93 @@ fn fixture_workflow(origin: &str, session: &str, credential: &str) -> Workflow {
             ));
         }
         let wait = matches!(&step.action,Action::WaitElement {target:Target::Text {text,..},..} if text=="verification_sent");
+        if matches!(&step.action,Action::Click {target:Target::Css {selector}} if selector=="#finish")
+        {
+            let css = |selector: &str| Target::Css {
+                selector: selector.into(),
+            };
+            let assert = |id: &str, text: &str| Action::AssertText {
+                target: css(id),
+                text: text.into(),
+                exact: true,
+            };
+            let controls = vec![
+                Action::Upload {
+                    target: css("#picture"),
+                    file_request_id: "fixture-upload".into(),
+                },
+                assert("#upload-result", "File selected"),
+                Action::WaitElement {
+                    target: css("#hidden-probe"),
+                    state: crate::workflow::ElementState::Attached {},
+                },
+                Action::WaitElement {
+                    target: css("#hidden-probe"),
+                    state: crate::workflow::ElementState::Hidden {},
+                },
+                Action::DoubleClick {
+                    target: css("#double-control"),
+                },
+                assert("#double-result", "Double clicked"),
+                Action::Hover {
+                    target: css("#hover-control"),
+                },
+                assert("#hover-result", "Hovered"),
+                Action::Select {
+                    target: css("#choice"),
+                    value: ValueSource::Literal {
+                        value: "second".into(),
+                    },
+                },
+                assert("#choice-result", "second"),
+                Action::Check {
+                    target: css("#accept"),
+                    checked: true,
+                },
+                assert("#check-result", "Checked"),
+                Action::Key {
+                    target: Some(css("#key-probe")),
+                    key: "Enter".into(),
+                },
+                assert("#key-result", "Enter received"),
+                Action::NewTab {
+                    name: "secondary".into(),
+                    url: format!("{origin}/health"),
+                },
+                Action::AssertText {
+                    target: css("body"),
+                    text: "RustBrAuto test site".into(),
+                    exact: true,
+                },
+                Action::SwitchTab {
+                    name: "main".into(),
+                },
+                Action::SwitchTab {
+                    name: "secondary".into(),
+                },
+                Action::CloseTab {},
+            ];
+            steps.extend(
+                controls
+                    .into_iter()
+                    .enumerate()
+                    .map(|(i, action)| Step::new(format!("native-control-{i}"), action)),
+            );
+        }
+        if let Action::Fill { target, .. } = &mut step.action
+            && matches!(target,Target::Css {selector} if selector=="#email")
+        {
+            *target = Target::Fallback {
+                strategies: vec![
+                    Target::Css {
+                        selector: "#obsolete-email".into(),
+                    },
+                    Target::XPath {
+                        expression: "//*[@id='email']".into(),
+                    },
+                ],
+            };
+        }
         steps.push(step);
         if wait {
             steps.push(Step::new(
@@ -320,6 +440,13 @@ fn fixture_workflow(origin: &str, session: &str, credential: &str) -> Workflow {
             ));
         }
     }
+    steps.push(Step::new(
+        "download-result",
+        Action::Download {
+            url: format!("{origin}/download"),
+            file_request_id: "fixture-download".into(),
+        },
+    ));
     workflow.steps = steps;
     workflow
 }

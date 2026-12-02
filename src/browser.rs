@@ -441,6 +441,7 @@ impl Browser {
         Ok(())
     }
     pub fn stop(&self) -> Result<()> {
+        self.capture_pending.set(None);
         unsafe {
             self.current()?.view.webview().Stop()?;
         }
@@ -568,6 +569,9 @@ impl Browser {
             value.zeroize();
         }
         self.evaluate(request, &expression)
+    }
+    pub fn unmask(&self) -> Result<()> {
+        self.dom(8_000_003, json!({"op":"unmask"}))
     }
     pub fn protocol(&self, request: u64, method: &str, params: Value) -> Result<()> {
         let tab = self.current()?;

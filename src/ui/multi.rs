@@ -269,6 +269,7 @@ impl App {
         for runtime in self.inactive_sessions.values_mut() {
             for event in runtime.browser.drain() {
                 if let Err(error) = runtime.runner.event(&event, &runtime.browser, &self.db) {
+                    let _ = runtime.browser.unmask();
                     runtime.runner.engine.fail("session_callback_error");
                     self.status = error.to_string();
                     self.status_error = true;
@@ -292,11 +293,17 @@ impl App {
             }
         }
         if self.ram / 1_048_576 > self.session_limits.memory_mib {
-            if self.runner.active() {
+            if matches!(
+                self.runner.engine.state(),
+                EngineState::Running | EngineState::Waiting
+            ) {
                 self.runner.pause(&self.browser);
             }
             for runtime in self.inactive_sessions.values_mut() {
-                if runtime.runner.active() {
+                if matches!(
+                    runtime.runner.engine.state(),
+                    EngineState::Running | EngineState::Waiting
+                ) {
                     runtime.runner.pause(&runtime.browser);
                 }
             }

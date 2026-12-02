@@ -5,8 +5,11 @@ use crate::workflow::{
 use serde::{Deserialize, Serialize};
 use std::{
     collections::BTreeMap,
+    sync::atomic::{AtomicU64, Ordering},
     time::{Duration, Instant},
 };
+// UI requests use the low range; action callbacks remain unique across runs and sessions.
+static NEXT_ATTEMPT: AtomicU64 = AtomicU64::new(1 << 32);
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -348,7 +351,15 @@ impl Engine {
         retries: u8,
         now: Instant,
     ) -> Result<ActionRequest, EngineError> {
-        let attempt_id = self.data.next_attempt;
+        let floor = self.data.next_attempt;
+        let previous = NEXT_ATTEMPT
+            .try_update(Ordering::SeqCst, Ordering::SeqCst, |next| {
+                next.max(floor).checked_add(1)
+            })
+            .map_err(|_| EngineError {
+                code: "attempt_limit",
+            })?;
+        let attempt_id = previous.max(floor);
         self.data.next_attempt = attempt_id.checked_add(1).ok_or(EngineError {
             code: "attempt_limit",
         })?;
@@ -1017,6 +1028,35 @@ mod tests {
             .start(ValidatedWorkflow::new(workflow).unwrap(), BTreeMap::new())
             .unwrap();
         engine
+    }
+    #[test]
+    fn a_callback_from_a_previous_run_cannot_complete_a_new_run() {
+        let flow = Workflow {
+            steps: vec![Step::new(
+                "read",
+                Action::WaitNavigation { expected_url: None },
+            )],
+            ..Workflow::default()
+        };
+        let mut run = Engine::default();
+        run.start(
+            ValidatedWorkflow::new(flow.clone()).unwrap(),
+            BTreeMap::new(),
+        )
+        .unwrap();
+        let old = run.next_action(Instant::now()).unwrap().unwrap();
+        run.complete_action(old.attempt_id, Ok(ActionResult::Done))
+            .unwrap();
+        assert!(run.next_action(Instant::now()).unwrap().is_none());
+        run.start(ValidatedWorkflow::new(flow).unwrap(), BTreeMap::new())
+            .unwrap();
+        let new = run.next_action(Instant::now()).unwrap().unwrap();
+        assert_ne!(old.attempt_id, new.attempt_id);
+        assert!(
+            run.complete_action(old.attempt_id, Ok(ActionResult::Done))
+                .is_err()
+        );
+        assert_eq!(run.state(), EngineState::Waiting);
     }
     #[test]
     fn missing_target_pauses_and_only_the_target_can_be_repaired() {

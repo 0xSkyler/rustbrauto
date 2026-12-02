@@ -19,8 +19,8 @@ Updated: 2026-12-02 (Asia/Dhaka). Continued the original native Rust implementat
 | 11 Optional AI | Local provider/planning implemented | Validated proposals, native review; live installed model and autonomous replanning open |
 | 12 Scheduling | Implemented while app is open | Pinned revision queue, priority, intervals, deduplication, interrupted review; Windows service/unattended writes open |
 | 13 UI refinement | Native interaction review passed for key flows | Theme, accessibility controls, add/undo/redo/save, browser/recorder; wider UI/assistive-tech audit open |
-| 14 Security audit | Internal review recorded | Zero known vulnerability findings; seven maintenance warnings, 350-package license/text inventory; no external certification |
-| 15 Automated testing | 73 tests passed at this checkpoint | Full fmt + strict all-target Clippy + tests; controlled native tests, final refreshed release checks pending |
+| 14 Security audit | Internal review recorded | Zero known vulnerability findings; seven maintenance warnings, 366-package license/text inventory; no external certification |
+| 15 Automated testing | 75 tests passed at this checkpoint | Full fmt + strict all-target Clippy + tests; controlled native tests, final refreshed release checks pending |
 | 16 Windows compilation | Genuine optimized x64 EXE compiled | Static CRT; final source rebuild/startup pending |
 | 17 Packaging and GitHub release | In progress | NSIS/portable/scripts/checksums/CI implemented; assets not yet published/verified |
 | 18 Final verification | Open | Final artifact checks, GitHub CI/downloads, measured soak report and remaining limitations |
@@ -45,12 +45,12 @@ Updated: 2026-12-02 (Asia/Dhaka). Continued the original native Rust implementat
 
 ## Recorded checkpoint
 
-- 73 workspace tests passed; strict workspace/all-target Clippy passed. No warnings are suppressed.
+- 75 workspace tests passed; strict workspace/all-target Clippy passed. No warnings are suppressed.
 - Real native two-session run: 40 steps, two submissions, scoped email code retrieval, vault credentials, confirmation/login/profile/screenshot/persistence; 5,009 ms on the recorded Ryzen 5 5500U host.
 - Native profile isolation/persistence and eframe/WebView2 compatibility passed.
 - Native UI recording and workflow editing were exercised through accessible controls.
 - Windows release compilation succeeded; a release-only developer-tools feature gate was found and fixed.
 - A four-session, fifteen-minute development stability/navigation run is underway. It is not continuous-operation certification.
-- License declarations/texts collected for 350 Windows packages. Microsoft WebView2 bootstrapper Authenticode signature verified as Valid / Microsoft Corporation.
+- License declarations/texts collected for 366 Windows packages. Microsoft WebView2 bootstrapper Authenticode signature verified as Valid / Microsoft Corporation.
 
 See docs/CHECKPOINT.md for the exact continuation point, docs/VERIFICATION.md for measured evidence and docs/SECURITY.md for security findings. Original requirements remain the product contract; partial coverage is explicitly identified rather than represented as complete.

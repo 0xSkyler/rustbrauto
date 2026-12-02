@@ -1,0 +1,6 @@
+   Compiling rustbrauto v0.1.0-alpha.1 (E:\CodexBuild\RustBrAuto-20261201\source)
+    Finished `dev` profile [unoptimized] target(s) in 4.90s
+warning: the following packages contain code that will be rejected by a future version of Rust: imap-proto v0.10.2
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running `E:\CodexBuild\RustBrAuto-20261201\target\debug\examples\session_isolation.exe`
+PASS: two live native WebView2 profiles isolate cookies/local storage and restore persistent state

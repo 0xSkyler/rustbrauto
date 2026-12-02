@@ -25,6 +25,7 @@ jobs:
           components: rustfmt, clippy
           targets: x86_64-pc-windows-msvc
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        id: cache
         with:
           path: |
             ~/.cargo/registry
@@ -32,6 +33,7 @@ jobs:
             ~/.cargo/bin/cargo-audit.exe
             target
           key: windows-rust-1.100.1-${{ hashFiles('Cargo.lock', 'Cargo.toml') }}
+          restore-keys: windows-rust-1.100.1-
       - name: Format
         run: cargo fmt --all -- --check
       - name: Lint
@@ -86,6 +88,15 @@ jobs:
             docs/RELEASE-NOTES.md
           if-no-files-found: error
           retention-days: 30
+      - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        if: always() && steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/.cargo/bin/cargo-audit.exe
+            target
+          key: windows-rust-1.100.1-${{ hashFiles('Cargo.lock', 'Cargo.toml') }}
   publish:
     needs: windows
     if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'

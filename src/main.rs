@@ -182,9 +182,8 @@ fn run() -> Result<()> {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([1440., 930.])
             .with_min_inner_size([1050., 700.]),
-        renderer: eframe::Renderer::Glow,
         vsync: true,
-        ..Default::default()
+        ..rustbrauto::ui::native_options()
     };
     eframe::run_native(
         "RustBrAuto • Native automation workspace",

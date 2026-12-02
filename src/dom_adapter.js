@@ -25,8 +25,8 @@ function(arg) {
     if (arg.op==='text') return {ok:true,value:(document.body?.innerText||'').slice(0,65536)};
     if (arg.op==='scroll') { scrollBy({left:arg.x,top:arg.y,behavior:'instant'}); return {ok:true}; }
     if (arg.op==='ready') return {ok:document.readyState==='complete',url:location.href};
-    if (arg.op==='mask') { for(const e of nodes) if(e.matches('input,textarea,[contenteditable=true]')) {e.dataset.rbaMask=e.style.filter;e.style.filter='blur(18px)';} return {ok:true}; }
-    if (arg.op==='unmask') { for(const e of nodes) if(e.hasAttribute('data-rba-mask')) {e.style.filter=e.dataset.rbaMask;delete e.dataset.rbaMask;} return {ok:true}; }
+    if (arg.op==='mask') { for(const e of nodes) if(e.matches('input,textarea,select,[contenteditable=true]')) {e.dataset.rbaMask=JSON.stringify({value:e.style.getPropertyValue('visibility'),priority:e.style.getPropertyPriority('visibility')});e.style.setProperty('visibility','hidden','important');} return {ok:true}; }
+    if (arg.op==='unmask') { for(const e of nodes) if(e.hasAttribute('data-rba-mask')) {const saved=JSON.parse(e.dataset.rbaMask);e.style.setProperty('visibility',saved.value,saved.priority);delete e.dataset.rbaMask;} return {ok:true}; }
     if (arg.op==='pick') { window.__rbaPicking=true; return {ok:true}; }
     if(nodes.some(e=>visible(e)&&e.matches('iframe[src*="recaptcha"][title*="challenge"],iframe[src*="hcaptcha"][title*="challenge"],iframe[src*="challenges.cloudflare.com"],[role="dialog"][aria-label*="CAPTCHA"],#challenge-running'))) return {error:'security_challenge'};
     const matches=locate(arg.target);
