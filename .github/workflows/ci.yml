@@ -39,7 +39,10 @@ jobs:
       - name: Lint
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Unit and protocol integration tests
-        run: cargo test --workspace --locked
+        run: |
+          cargo test --workspace --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --manifest-path vendor/webview2-com-0.39.1/Cargo.toml --target-dir target --lib --locked
       - name: Dependency security audit
         run: |
           if (-not (Get-Command cargo-audit -ErrorAction SilentlyContinue)) {
@@ -64,6 +67,8 @@ jobs:
           $process=Start-Process -FilePath target/x86_64-pc-windows-msvc/release/rustbrauto.exe -ArgumentList @('--self-check','--report',"$pwd/evidence/release-startup.json") -WindowStyle Hidden -Wait -PassThru
           if ($process.ExitCode -ne 0) { exit $process.ExitCode }
           if (-not (Get-Content evidence/release-startup.json -Raw | ConvertFrom-Json).passed) { throw 'Startup self-check failed' }
+      - name: Optimized four-session browser regression
+        run: ./scripts/Test-Native.ps1 -Executable target/x86_64-pc-windows-msvc/release/rustbrauto.exe -Report evidence/release-native.json
       - name: Install packaging dependency
         run: choco install nsis --version=3.13 -y --no-progress
       - name: Package and verify licenses

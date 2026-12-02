@@ -1,0 +1,15 @@
+{
+  "passed": false,
+  "record_type": "engineering_observation",
+  "binary_sha256": "8d0cf40e1d8e2e3bf3800c20240d2672c41385b886c3784ce75339f803ab9248",
+  "sessions_requested": 4,
+  "soak_requested_seconds": 900,
+  "soak_completed": false,
+  "observed": "The optimized native workflow stopped advancing and did not respond to its own controls",
+  "captured_stack": [
+    "Browser::open",
+    "webview2_com::wait_with_pump",
+    "user32!GetMessageA"
+  ],
+  "action": "Captured a private diagnostic dump, then stopped the owned test process. No pass result was generated."
+}

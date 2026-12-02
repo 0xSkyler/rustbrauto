@@ -41,12 +41,14 @@ Install Rust 1.100.1 with the x86_64-pc-windows-msvc target, Visual Studio C++ B
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
+cargo test --manifest-path vendor/webview2-com-0.39.1/Cargo.toml --target-dir target --lib --locked
 cargo audit
 cargo run --example compatibility
 cargo run --example session_isolation
 cargo run -- --smoke-test --smoke-sessions 2 --report native-smoke.json
 $env:RUSTFLAGS='-C target-feature=+crt-static'
 cargo build --locked --release --target x86_64-pc-windows-msvc
+./scripts/Test-Native.ps1 -Executable target/x86_64-pc-windows-msvc/release/rustbrauto.exe -Report release-native.json
 ```
 
 `--self-check --report path.json` tests SQLite, real Windows credential protection and the script worker. `--smoke-test --smoke-sessions 1..4 --soak-seconds 900 --report path.json` uses isolated temporary data and the loopback-only test website/mailbox. Its automatic action approvals are restricted to that owned fixture origin; normal operation requires native permission review. `--data-dir path` selects a private workspace. `--check-runtime` exits 0 when WebView2 is available, 2 otherwise.

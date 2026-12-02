@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "record_type": "native_UI_observation",
+  "binary_sha256": "0340c984771b801957586423483b127927db8ad9ff3fd16c6a012c6855d28363",
+  "checks": [
+    "Native source keyboard entry",
+    "Ctrl+Space suggestions",
+    "Completion insertion",
+    "Source-preserving syntax highlighting",
+    "Validated plan through separate Rust worker",
+    "Old plan cleared on source edit",
+    "Invalid source reports line 1 column 14 without source echo in status",
+    "Clean close"
+  ],
+  "method": "Computer-use native UI controls and accessibility observations"
+}

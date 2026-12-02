@@ -1,0 +1,6 @@
+{
+  "soak_seconds": 900,
+  "sessions": 4,
+  "started_utc": "2026-12-02T04:34:48.2439850Z",
+  "binary_sha256": "4624ed77f95818ba141a8b4c59957b617382be2df1ec24f4d98289bd43921497"
+}

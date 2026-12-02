@@ -1,0 +1,22 @@
+[
+  {
+    "pid": 16864,
+    "smartscreen_disable_flag": false,
+    "profile_is_isolated_test": true
+  },
+  {
+    "pid": 11332,
+    "smartscreen_disable_flag": false,
+    "profile_is_isolated_test": true
+  },
+  {
+    "pid": 25840,
+    "smartscreen_disable_flag": false,
+    "profile_is_isolated_test": true
+  },
+  {
+    "pid": 11688,
+    "smartscreen_disable_flag": false,
+    "profile_is_isolated_test": true
+  }
+]

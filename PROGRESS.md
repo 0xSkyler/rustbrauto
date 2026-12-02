@@ -18,10 +18,10 @@ Updated: 2026-12-02 (Asia/Dhaka). Continued the original native Rust implementat
 | 10 Accounts and verification | Integrated and exercised | Secure references, category/status/session links; scoped matching, one-use protected code/link; native concurrent registration |
 | 11 Optional AI | Local provider/planning implemented | Validated proposals, native review; live installed model and autonomous replanning open |
 | 12 Scheduling | Implemented while app is open | Pinned revision queue, priority, intervals, deduplication, interrupted review; Windows service/unattended writes open |
-| 13 UI refinement | Native interaction review passed for key flows | Theme, accessibility controls, add/undo/redo/save, browser/recorder; wider UI/assistive-tech audit open |
+| 13 UI refinement | Native interaction review passed for key flows | Theme, accessible controls, builder/browser/recorder, restored keyboard focus, script completion/validation/stale-plan safeguards; wider audit open |
 | 14 Security audit | Internal review recorded | Zero known vulnerability findings; seven maintenance warnings, 366-package license/text inventory; no external certification |
-| 15 Automated testing | 79 tests passed at this checkpoint | Full fmt + strict all-target Clippy + tests; expanded native controls, final artifact stability test running |
-| 16 Windows compilation | Genuine optimized x64 EXE compiled and self-checked | Static CRT, Direct3D 12 renderer; script worker limits/location and existing-workspace protection passed |
+| 15 Automated testing | 79 application + 23 binding tests passed | Full fmt/strict Clippy/audit; optimized 160-step regression and corrected fifteen-minute run passed; final artifact stability run running |
+| 16 Windows compilation | Genuine optimized x64 EXE compiled and exercised | Static CRT/Direct3D; self-check, real editor controls and safe shutdown passed on final candidate |
 | 17 Packaging and GitHub release | In progress | NSIS/portable/scripts/checksums/CI implemented; assets not yet published/verified |
 | 18 Final verification | Open | Final artifact checks, GitHub CI/downloads, measured soak report and remaining limitations |
 
@@ -50,8 +50,9 @@ Updated: 2026-12-02 (Asia/Dhaka). Continued the original native Rust implementat
 - Native profile isolation/persistence and eframe/WebView2 compatibility passed.
 - Native UI recording and workflow editing were exercised through accessible controls.
 - Windows release compilation and executable self-check succeeded. Release tests also reject invalid scripts with line information and protect existing workspaces from the test harness.
-- The earlier four-session, fifteen-minute development soak passed. A separate four-session, 160-step/fifteen-minute stability test of the current optimized executable is running; it is not continuous-operation certification.
-- GitHub Windows CI run 46804900003 passed all Windows gates, including native tests, optimized build, package startup and safe uninstall. The later editor/security changes require another CI run before publication.
+- The initial optimized four-session run stalled before its soak and is recorded as failed. Its native thread snapshot identified an unbounded binding wait. The COM-aware/finite-wait correction passed 23 binding tests, a 160-step/four-session optimized run and a fifteen-minute, 179-navigation-round run. The last UI-only corrections are undergoing a separate exact-binary run.
+- GitHub Windows CI runs 46804900003 and 46808903022 passed all their Windows gates, including native debug tests, optimized build, package startup and safe uninstall. The binding/security fix and new optimized four-session gate require another CI run before publication.
 - License declarations/texts collected for 366 Windows packages, including Microsoft SDK loader license/notices matched against the official SDK binary. Microsoft WebView2 bootstrapper Authenticode signature verified as Valid / Microsoft Corporation.
+- Native keyboard-focus return is now an explicit compatibility gate. Final editor UI checks passed for typing, Ctrl+Space, completion insertion, validation, stale-plan invalidation, safe line/column errors and clean close. New tabs do not steal native keyboard focus.
 
 See docs/CHECKPOINT.md for the exact continuation point, docs/VERIFICATION.md for measured evidence and docs/SECURITY.md for security findings. Original requirements remain the product contract; partial coverage is explicitly identified rather than represented as complete.

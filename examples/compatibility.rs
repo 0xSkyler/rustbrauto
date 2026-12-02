@@ -1,11 +1,12 @@
 use eframe::egui;
+use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use std::sync::{
     Arc,
     atomic::{AtomicBool, Ordering},
 };
 use std::time::{Duration, Instant};
 use wry::{
-    WebView, WebViewBuilder,
+    WebView, WebViewBuilder, WebViewBuilderExtWindows,
     dpi::{LogicalPosition, LogicalSize},
 };
 
@@ -16,6 +17,8 @@ struct Compatibility {
     started: Instant,
     evaluated: bool,
     resized: bool,
+    host: windows::Win32::Foundation::HWND,
+    focus_passed: Arc<AtomicBool>,
 }
 
 impl eframe::App for Compatibility {
@@ -47,6 +50,16 @@ impl eframe::App for Compatibility {
             ).expect("evaluate browser DOM");
         }
         if self.passed.load(Ordering::SeqCst) && !self.resized {
+            self.webview.focus().expect("focus embedded browser");
+            self.webview
+                .focus_parent()
+                .expect("return focus to Rust UI");
+            assert_eq!(
+                unsafe { windows::Win32::UI::Input::KeyboardAndMouse::GetFocus() },
+                self.host,
+                "embedded browser did not return keyboard focus to the native host"
+            );
+            self.focus_passed.store(true, Ordering::SeqCst);
             self.resized = true;
             ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(1050.0, 720.0)));
         }
@@ -64,6 +77,8 @@ fn main() -> anyhow::Result<()> {
     let passed = Arc::new(AtomicBool::new(false));
     let result = passed.clone();
     let ready = Arc::new(AtomicBool::new(false));
+    let focus_passed = Arc::new(AtomicBool::new(false));
+    let focus_result = focus_passed.clone();
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default().with_inner_size([960.0, 640.0]),
         ..rustbrauto::ui::native_options()
@@ -71,7 +86,13 @@ fn main() -> anyhow::Result<()> {
     eframe::run_native("RustBrAuto compatibility", options, Box::new(move |cc| {
         let on_load = ready.clone();
         let repaint = cc.egui_ctx.clone();
+        let RawWindowHandle::Win32(window) = cc.window_handle()?.as_raw() else {
+            return Err("Windows host required".into());
+        };
+        let host = windows::Win32::Foundation::HWND(window.hwnd.get() as *mut _);
         let webview = WebViewBuilder::new()
+            .with_additional_browser_args("")
+            .with_focused(false)
             .with_html("<!doctype html><meta charset=utf-8><title>RustBrAuto gate</title><body style='background:#15222d;color:#e6f5f4;font:24px Segoe UI;padding:40px'><h1 id=probe>compatible</h1><p>Native Rust controls host this Chromium page.</p><input aria-label='Input test' placeholder='Browser keyboard input'></body>")
             .with_bounds(wry::Rect { position: LogicalPosition::new(0., 80.).into(), size: LogicalSize::new(900., 500.).into() })
             .with_on_page_load_handler(move |event, _| {
@@ -81,12 +102,14 @@ fn main() -> anyhow::Result<()> {
                 }
             })
             .build_as_child(cc)?;
-        Ok(Box::new(Compatibility { webview, ready, passed, started: Instant::now(), evaluated:false, resized:false }))
+        Ok(Box::new(Compatibility { webview, ready, passed, started: Instant::now(), evaluated:false, resized:false,host,focus_passed }))
     })).map_err(|e| anyhow::anyhow!(e.to_string()))?;
     anyhow::ensure!(
-        result.load(Ordering::SeqCst),
+        result.load(Ordering::SeqCst) && focus_result.load(Ordering::SeqCst),
         "native/WebView2 DOM callback did not pass"
     );
-    println!("PASS: native eframe + embedded WebView2, native DOM callback, resize, shutdown");
+    println!(
+        "PASS: native eframe + embedded WebView2, DOM callback, keyboard focus return, resize, shutdown"
+    );
     Ok(())
 }

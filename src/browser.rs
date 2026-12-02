@@ -16,7 +16,7 @@ use url::Url;
 use webview2_com::{CallDevToolsProtocolMethodCompletedHandler, ProcessFailedEventHandler};
 use windows::core::PCWSTR;
 use wry::{
-    WebContext, WebView, WebViewBuilder, WebViewExtWindows,
+    WebContext, WebView, WebViewBuilder, WebViewBuilderExtWindows, WebViewExtWindows,
     dpi::{LogicalPosition, LogicalSize},
 };
 use zeroize::{Zeroize, Zeroizing};
@@ -247,13 +247,20 @@ impl Browser {
         let down_ctx = ctx.clone();
         let grant = self.download_grant.clone();
         let download_origins = self.origins.clone();
-        let view = WebViewBuilder::new_with_web_context(&mut self.context)
+        let mut builder = WebViewBuilder::new_with_web_context(&mut self.context)
+            // wry's default arguments disable SmartScreen; retain the runtime's security defaults.
+            .with_additional_browser_args("");
+        if let Some(tab) = self.tabs.first() {
+            builder = builder.with_environment(tab.view.environment());
+        }
+        let view = builder
             .with_url(url.as_str())
             .with_bounds(wry::Rect {
                 position: LogicalPosition::new(0., 0.).into(),
                 size: LogicalSize::new(1024., 768.).into(),
             })
             .with_visible(false)
+            .with_focused(false)
             .with_devtools(true)
             .with_general_autofill_enabled(false)
             .with_hotkeys_zoom(true)
@@ -468,6 +475,10 @@ impl Browser {
     }
     pub fn devtools(&self) -> Result<()> {
         self.current()?.view.open_devtools();
+        Ok(())
+    }
+    pub fn focus_host(&self) -> Result<()> {
+        self.current()?.view.focus_parent()?;
         Ok(())
     }
     pub fn zoom(&self, value: f64) -> Result<()> {

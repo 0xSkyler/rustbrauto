@@ -324,54 +324,64 @@ impl App {
     pub(super) fn commands(&mut self, ui: &mut egui::Ui) {
         ui.heading("Custom commands");
         ui.label("Rhai scripts build typed plans under native permissions. Functions, variables, expressions, JSON and bounded loops are supported.");
-        super::code_editor::show(ui, &mut self.service.script, 18);
-        ui.horizontal_wrapped(|ui| {
-            if ui
-                .add_enabled(self.busy.is_none(), egui::Button::new("Validate and plan"))
-                .clicked()
-            {
-                let result = (|| -> Result<()> {
-                    let (sender, cancel) = self.begin_job("Planning restricted script")?;
-                    let source = self.service.script.clone();
-                    std::thread::spawn(move || {
-                        let result = crate::scripting::plan(&source, &BTreeMap::new(), cancel)
-                            .map_err(|e| e.to_string());
-                        let _ = sender.send(WorkerReply::Plan(result));
-                    });
-                    Ok(())
-                })();
-                self.message(result);
-            }
-            if ui.button("Insert pause action").clicked() {
-                let step = Step::new(
-                    unique_id("script"),
-                    Action::Pause {
-                        reason: "Review live page".into(),
-                    },
-                );
-                if let Ok(text) = serde_json::to_string(&step) {
-                    self.service.script.push_str(&format!("\nemit(`{text}`);"));
+        let before_script = self.service.script.clone();
+        ui.add_enabled_ui(self.busy.is_none(), |ui| {
+            super::code_editor::show(ui, &mut self.service.script, 18);
+            ui.horizontal_wrapped(|ui| {
+                if ui
+                    .add_enabled(self.busy.is_none(), egui::Button::new("Validate and plan"))
+                    .clicked()
+                {
+                    let result = (|| -> Result<()> {
+                        self.service.script_plan.clear();
+                        let (sender, cancel) = self.begin_job("Planning restricted script")?;
+                        let source = self.service.script.clone();
+                        std::thread::spawn(move || {
+                            let result = crate::scripting::plan(&source, &BTreeMap::new(), cancel)
+                                .map_err(|e| e.to_string());
+                            let _ = sender.send(WorkerReply::Plan(result));
+                        });
+                        Ok(())
+                    })();
+                    self.message(result);
                 }
-            }
-            if ui.button("Save script").clicked()
-                && let Some(path) = rfd::FileDialog::new()
-                    .set_file_name("command.rhai")
-                    .save_file()
-            {
-                let result = crate::files::atomic_write(&path, self.service.script.as_bytes());
-                self.message(result);
-            }
-            if ui.button("Open script").clicked()
-                && let Some(path) = rfd::FileDialog::new().pick_file()
-            {
-                let result = (|| -> Result<()> {
-                    self.service.script =
-                        String::from_utf8(crate::files::read_bounded(&path, 32_768)?)?;
-                    Ok(())
-                })();
-                self.message(result);
-            }
+                if ui.button("Insert pause action").clicked() {
+                    let step = Step::new(
+                        unique_id("script"),
+                        Action::Pause {
+                            reason: "Review live page".into(),
+                        },
+                    );
+                    if let Ok(text) = serde_json::to_string(&step) {
+                        self.service.script.push_str(&format!("\nemit(`{text}`);"));
+                    }
+                }
+                if ui.button("Save script").clicked()
+                    && let Some(path) = rfd::FileDialog::new()
+                        .set_file_name("command.rhai")
+                        .save_file()
+                {
+                    let result = crate::files::atomic_write(&path, self.service.script.as_bytes());
+                    self.message(result);
+                }
+                if ui.button("Open script").clicked()
+                    && let Some(path) = rfd::FileDialog::new().pick_file()
+                {
+                    let result = (|| -> Result<()> {
+                        self.service.script =
+                            String::from_utf8(crate::files::read_bounded(&path, 32_768)?)?;
+                        Ok(())
+                    })();
+                    self.message(result);
+                }
+            });
         });
+        if self.service.script != before_script {
+            self.service.script_plan.clear();
+            if self.busy.is_none() {
+                self.success("Script changed; validate to produce a new plan");
+            }
+        }
         ui.collapsing("Language and limits",|ui|{ui.monospace("let x = 3; if x > 1 { /* emit typed step */ }\nfor n in 0..3 { /* bounded work */ }\nvariables[\"name\"]\nemit(`{...Step JSON...}`);");ui.label("Imports, eval, OS commands, arbitrary files and network are denied. Source: 32 KiB; emitted actions: 128 including nested groups.");});
         ui.label(format!(
             "{} proposed actions",

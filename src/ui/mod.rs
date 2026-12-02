@@ -1398,6 +1398,16 @@ impl eframe::App for App {
                 .layout(if obscured { None } else { browser_rect })
         };
         self.message(result);
+        if ctx.input(|input| {
+            input.pointer.any_pressed()
+                && input.pointer.interact_pos().is_some_and(|position| {
+                    obscured || browser_rect.is_none_or(|rect| !rect.contains(position))
+                })
+        }) {
+            // A hidden child WebView2 can retain Win32 keyboard focus after a native UI click.
+            let result = self.browser.focus_host();
+            self.message(result);
+        }
         self.dialogs(ctx);
         self.smoke_tick(ctx);
         ctx.request_repaint_after(Duration::from_millis(
